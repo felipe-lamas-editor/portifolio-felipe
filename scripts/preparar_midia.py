@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Prepara imagens e PDFs do portfólio para a web e gera dados/portfolio.js.
+
+Uso (na pasta do portfólio):
+    python3 scripts/preparar_midia.py                 # gera mídia; não mexe num portfolio.js já existente
+    python3 scripts/preparar_midia.py --sobrescrever  # regenera também o portfolio.js
+
+Os arquivos originais nunca são alterados.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unicodedata
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# pasta de origem -> chave da categoria
+PASTAS = {
+    "revistas": "revistas",
+    "livros-didaticos": "livros-didaticos",
+    "avaliacoes": "avaliacoes",
+    "diversos": "diversos",
+    "materiais-de-apoio-educacional": "materiais",
+}
+IMAGENS = (".jpg", ".jpeg", ".png")
+TAM_GRANDE = 1600
+TAM_MINI = 480
+
+
+def _sem_extensao_e_sufixo(nome):
+    base = os.path.splitext(os.path.basename(nome))[0]
+    return re.sub(r"_\d+_o$", "", base)  # sufixo de exportação do Flickr
+
+
+def slugify(nome):
+    base = _sem_extensao_e_sufixo(nome)
+    base = base.replace("º", "o").replace("ª", "a")
+    base = unicodedata.normalize("NFKD", base).encode("ascii", "ignore").decode()
+    base = re.sub(r"[^a-zA-Z0-9]+", "-", base.lower())
+    return base.strip("-")
+
+
+def slug_unico(nome, usados):
+    base = slugify(nome)
+    slug, n = base, 2
+    while slug in usados:
+        slug, n = "%s-%d" % (base, n), n + 1
+    usados.add(slug)
+    return slug
+
+
+def titulo_de(nome):
+    base = _sem_extensao_e_sufixo(nome)
+    base = re.sub(r"[-_]+", " ", base)
+    base = re.sub(r"\s+", " ", base).strip()
+    return base[:1].upper() + base[1:]
+
+
+def gerar_js(dados):
+    corpo = json.dumps(dados, ensure_ascii=False, indent=2)
+    return ("window.PORTFOLIO = " + corpo + ";\n")
+
+
+def salvar_dados(dados, caminho, sobrescrever=False):
+    if os.path.exists(caminho) and not sobrescrever:
+        return False
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, "w", encoding="utf-8") as f:
+        f.write("// Lista do portfólio. Veja COMO-ADICIONAR.md para incluir itens.\n")
+        f.write(gerar_js(dados))
+    return True
+
+
+def dimensoes(caminho):
+    saida = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", caminho],
+                           capture_output=True, text=True, check=True).stdout
+    largura = int(re.search(r"pixelWidth: (\d+)", saida).group(1))
+    altura = int(re.search(r"pixelHeight: (\d+)", saida).group(1))
+    return largura, altura
+
+
+def _maior_lado(caminho):
+    return max(dimensoes(caminho))
+
+
+def _redimensionar(origem, destino, maximo):
+    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem):
+        return
+    lado = min(maximo, _maior_lado(origem))
+    subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "80",
+                    "-Z", str(lado), origem, "--out", destino],
+                   capture_output=True, check=True)
+
+
+def _capa_pdf(pdf, destino):
+    if os.path.exists(destino):
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["qlmanage", "-t", "-s", "600", "-o", tmp, pdf],
+                       capture_output=True, check=True)
+        png = os.path.join(tmp, os.path.basename(pdf) + ".png")
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82",
+                        png, "--out", destino], capture_output=True, check=True)
+
+
+def preparar(raiz=RAIZ):
+    galeria, estante = [], []
+    usados = set()
+    for pasta, cat in PASTAS.items():
+        origem_dir = os.path.join(raiz, pasta)
+        if not os.path.isdir(origem_dir):
+            continue
+        for nome in sorted(os.listdir(origem_dir)):
+            origem = os.path.join(origem_dir, nome)
+            ext = os.path.splitext(nome)[1].lower()
+            if ext not in IMAGENS and ext != ".pdf":
+                continue
+            slug = slug_unico(nome, usados)
+            if ext in IMAGENS:
+                rel = "assets/img/%s/%s" % (cat, slug)
+                os.makedirs(os.path.join(raiz, os.path.dirname(rel)), exist_ok=True)
+                _redimensionar(origem, os.path.join(raiz, rel + ".jpg"), TAM_GRANDE)
+                mini = os.path.join(raiz, rel + "-mini.jpg")
+                _redimensionar(origem, mini, TAM_MINI)
+                largura, altura = dimensoes(mini)
+                galeria.append({"titulo": titulo_de(nome), "categoria": cat, "ano": None,
+                                "imagem": rel + ".jpg", "mini": rel + "-mini.jpg",
+                                "largura": largura, "altura": altura})
+            elif ext == ".pdf":
+                rel = "assets/pdf/%s" % slug
+                os.makedirs(os.path.join(raiz, "assets/pdf"), exist_ok=True)
+                destino = os.path.join(raiz, rel + ".pdf")
+                if not os.path.exists(destino):
+                    shutil.copy2(origem, destino)
+                _capa_pdf(origem, os.path.join(raiz, rel + "-capa.jpg"))
+                estante.append({"titulo": titulo_de(nome), "categoria": cat,
+                                "pdf": rel + ".pdf", "capa": rel + "-capa.jpg",
+                                "liberado": False})
+    return {"galeria": galeria, "estante": estante}
+
+
+if __name__ == "__main__":
+    dados = preparar()
+    caminho = os.path.join(RAIZ, "dados", "portfolio.js")
+    escreveu = salvar_dados(dados, caminho, sobrescrever="--sobrescrever" in sys.argv)
+    print("%d imagens, %d PDFs." % (len(dados["galeria"]), len(dados["estante"])))
+    print("portfolio.js " + ("gerado." if escreveu else "mantido (já existe; use --sobrescrever)."))

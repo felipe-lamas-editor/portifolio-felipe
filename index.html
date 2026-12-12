@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Felipe Lamas · Produção editorial e gráfica</title>
+  <meta name="description" content="Portfólio de Felipe Lamas: revistas, livros didáticos, avaliações impressas e materiais educacionais. Mais de 25 anos de produção editorial e gráfica.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="menu" id="menu">
+  <a class="menu-marca" href="#inicio">Felipe Lamas</a>
+  <button class="menu-botao" aria-label="Abrir menu" aria-expanded="false">☰</button>
+  <nav class="menu-links">
+    <a href="#portfolio">Portfólio</a>
+    <a href="#publicacoes" data-secao-estante>Publicações</a>
+    <a href="#trajetoria">Trajetória</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ABERTURA -->
+  <section class="abertura" id="inicio">
+    <div class="abertura-texto">
+      <p class="kicker">Produção editorial e gráfica · Gestão de equipe · PNLD</p>
+      <h1>Felipe Lamas</h1>
+      <p class="mini-curriculo">Há mais de 25 anos transformo conteúdo em páginas, de revistas e livros didáticos a avaliações impressas para centenas de milhares de alunos. Hoje lidero o departamento de Artes Digitais e Avaliações Impressas do grupo Multiverso das Letras.</p>
+      <div class="acoes">
+        <a class="btn btn-laranja" href="#portfolio">Ver portfólio</a>
+        <a class="btn btn-linha" href="assets/curriculo-felipe-lamas.pdf" download>Baixar currículo</a>
+      </div>
+      <ul class="numeros">
+        <li><strong>10</strong><span>obras PNLD aprovadas em 100%</span></li>
+        <li><strong>220 mil+</strong><span>alunos no simulado SAEB-SC</span></li>
+        <li><strong>17</strong><span>plataformas de ensino</span></li>
+        <li><strong>25+</strong><span>anos de produção editorial</span></li>
+      </ul>
+    </div>
+    <div class="abertura-lado" aria-hidden="true">
+      <div class="foto">
+        <img src="assets/img/foto-felipe.jpg" alt="" onerror="this.parentNode.classList.add('sem-foto');this.remove()">
+      </div>
+      <img class="capa capa-1" src="assets/img/revistas/capa-moto-verde-ed35-mini.jpg" alt="">
+      <img class="capa capa-2" src="assets/img/revistas/capa-motociclismo-ed161-mini.jpg" alt="">
+    </div>
+  </section>
+
+  <!-- PORTFÓLIO -->
+  <section class="secao" id="portfolio">
+    <div class="secao-topo">
+      <p class="kicker">Trabalhos</p>
+      <h2>Portfólio</h2>
+    </div>
+    <div class="filtros" role="tablist" aria-label="Filtrar por categoria"></div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <!-- PUBLICAÇÕES (dFlip) -->
+  <section class="secao secao-escura" id="publicacoes" hidden>
+    <div class="secao-topo">
+      <p class="kicker">Folheie</p>
+      <h2>Publicações</h2>
+      <p class="secao-sub">Clique numa capa para folhear o material como um livro.</p>
+    </div>
+    <div class="estante" id="estante"></div>
+  </section>
+
+  <!-- TRAJETÓRIA -->
+  <section class="secao" id="trajetoria">
+    <div class="secao-topo">
+      <p class="kicker">Desde 1998</p>
+      <h2>Trajetória</h2>
+    </div>
+    <ol class="linha-tempo">
+      <li>
+        <span class="periodo">2024 – hoje</span>
+        <h3>Multiverso das Letras</h3>
+        <p><b>Gerente</b> de Artes Digitais e Avaliações Impressas (2026), antes coordenador de arte e designer gráfico de marketing. Gerente de Produção do PNLD Anos Iniciais 2027-2030: 10 obras aprovadas em 100%. Avaliações impressas para mais de 220 mil alunos.</p>
+      </li>
+      <li>
+        <span class="periodo">2021 – 2024</span>
+        <h3>Editor de vídeo freelance</h3>
+        <p>Vídeos para redes sociais e tráfego pago (Reels, Shorts, TikTok, YouTube), criativos de anúncios e cursos online.</p>
+      </li>
+      <li>
+        <span class="periodo">2012 – 2021</span>
+        <h3>Santillana Brasil</h3>
+        <p><b>Editor de arte.</b> Diagramação de livros didáticos impressos e digitais, materiais em Keynote e HTML.</p>
+      </li>
+      <li>
+        <span class="periodo">1998 – 2012</span>
+        <h3>Motorpress Brasil</h3>
+        <p><b>Editor de arte.</b> Revistas semanais, mensais e anuários (Moto Verde, Motociclismo e outras), peças promocionais e anúncios.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- CONTATO -->
+  <section class="contato" id="contato">
+    <h2>Vamos conversar?</h2>
+    <p>Projetos editoriais, livros didáticos, avaliações e revistas.</p>
+    <div class="contato-links">
+      <a class="btn btn-laranja" href="https://wa.me/5511992757107" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn btn-linha-clara" href="mailto:editor.felipe.lamas@gmail.com">E-mail</a>
+      <a class="btn btn-linha-clara" href="https://www.linkedin.com/in/felipelamas" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn btn-linha-clara" href="assets/curriculo-felipe-lamas.pdf" download>Currículo (PDF)</a>
+    </div>
+    <p class="rodape">© Felipe Lamas · São Paulo, SP</p>
+  </section>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-fechar" aria-label="Fechar">×</button>
+  <button class="lb-seta lb-ant" aria-label="Anterior">‹</button>
+  <figure>
+    <img alt="">
+    <figcaption></figcaption>
+  </figure>
+  <button class="lb-seta lb-prox" aria-label="Próxima">›</button>
+</div>
+
+<script src="dados/portfolio.js"></script>
+<script src="js/galeria.js"></script>
+<script src="js/estante.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
