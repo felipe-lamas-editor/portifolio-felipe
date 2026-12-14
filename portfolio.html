@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfólio · Felipe Lamas</title>
+  <meta name="description" content="Portfólio de Felipe Lamas: revistas, peças gráficas e materiais editoriais.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="menu" id="menu">
+  <a class="menu-marca" href="index.html">Felipe Lamas</a>
+  <button class="menu-botao" aria-label="Abrir menu" aria-expanded="false">☰</button>
+  <nav class="menu-links">
+    <a href="portfolio.html" aria-current="page">Portfólio</a>
+    <a href="publicacoes.html" data-secao-estante>Publicações</a>
+    <a href="index.html#trajetoria">Trajetória</a>
+    <a href="index.html#contato">Contato</a>
+  </nav>
+</header>
+
+<main class="pagina">
+  <!-- PORTFÓLIO -->
+  <section class="secao" id="portfolio">
+    <div class="secao-topo">
+      <p class="kicker">Trabalhos</p>
+      <h2>Portfólio</h2>
+    </div>
+    <div class="filtros" role="tablist" aria-label="Filtrar por categoria"></div>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <footer class="rodape-pagina">
+    <a class="btn btn-linha" href="index.html#contato">Vamos conversar?</a>
+    <p class="rodape">© Felipe Lamas · São Paulo, SP</p>
+  </footer>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-fechar" aria-label="Fechar">×</button>
+  <button class="lb-seta lb-ant" aria-label="Anterior">‹</button>
+  <figure>
+    <img alt="">
+  </figure>
+  <button class="lb-seta lb-prox" aria-label="Próxima">›</button>
+</div>
+
+<script src="dados/portfolio.js"></script>
+<script src="js/galeria.js"></script>
+<script src="js/estante.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

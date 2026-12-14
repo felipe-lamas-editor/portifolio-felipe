@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publicações · Felipe Lamas</title>
+  <meta name="description" content="Avaliações, LabS e planos de aula para folhear, produzidos por Felipe Lamas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="menu" id="menu">
+  <a class="menu-marca" href="index.html">Felipe Lamas</a>
+  <button class="menu-botao" aria-label="Abrir menu" aria-expanded="false">☰</button>
+  <nav class="menu-links">
+    <a href="portfolio.html">Portfólio</a>
+    <a href="publicacoes.html" data-secao-estante aria-current="page">Publicações</a>
+    <a href="index.html#trajetoria">Trajetória</a>
+    <a href="index.html#contato">Contato</a>
+  </nav>
+</header>
+
+<main class="pagina">
+  <!-- PUBLICAÇÕES (dFlip) -->
+  <section class="secao secao-escura" id="publicacoes">
+    <div class="secao-topo">
+      <p class="kicker">Folheie</p>
+      <h2>Publicações</h2>
+      <p class="secao-sub">Clique numa capa para folhear o material como um livro.</p>
+    </div>
+    <div class="estante" id="estante"></div>
+  </section>
+
+  <footer class="rodape-pagina">
+    <a class="btn btn-linha" href="index.html#contato">Vamos conversar?</a>
+    <p class="rodape">© Felipe Lamas · São Paulo, SP</p>
+  </footer>
+</main>
+
+<script src="dados/portfolio.js"></script>
+<script src="js/galeria.js"></script>
+<script src="js/estante.js"></script>
+<script src="js/folheador.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

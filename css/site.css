@@ -134,3 +134,10 @@ a { color: inherit; }
 .fl-aviso { position: absolute; color: #fff; font-size: 16px; }
 .fl-aviso a { color: var(--laranja); }
 @media (max-width: 860px) { .fl-seta { display: none; } }
+
+/* ---- Páginas internas (Portfólio e Publicações) ---- */
+.pagina { padding-top: 40px; min-height: 100vh; }
+.pagina .secao-escura { min-height: calc(100vh - 40px); }
+.menu-links a[aria-current="page"] { color: var(--laranja); }
+.rodape-pagina { text-align: center; padding: 56px 24px 40px; }
+.rodape-pagina .rodape { color: var(--cinza); margin-top: 20px; }
