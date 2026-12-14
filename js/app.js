@@ -48,10 +48,7 @@
       img.alt = item.titulo;
       // reserva o espaço antes de carregar, para a rolagem não "pular"
       if (item.largura && item.altura) { img.width = item.largura; img.height = item.altura; }
-      var cap = document.createElement("figcaption");
-      cap.textContent = item.titulo + (item.ano ? " · " + item.ano : "");
       fig.appendChild(img);
-      fig.appendChild(cap);
       fig.addEventListener("click", function () { abrir(i); });
       fig.addEventListener("keydown", function (e) { if (e.key === "Enter") abrir(i); });
       grade.appendChild(fig);
@@ -69,14 +66,12 @@
   // ---- Lightbox ----
   var lb = document.getElementById("lightbox");
   var lbImg = lb.querySelector("img");
-  var lbCap = lb.querySelector("figcaption");
   var atual = 0;
   function mostrar(i) {
     atual = (i + visiveis.length) % visiveis.length;
     var item = visiveis[atual];
     lbImg.src = item.imagem;
     lbImg.alt = item.titulo;
-    lbCap.textContent = item.titulo + (item.ano ? " · " + item.ano : "");
   }
   function abrir(i) { mostrar(i); lb.hidden = false; document.body.style.overflow = "hidden"; }
   function fechar() { lb.hidden = true; lbImg.src = ""; document.body.style.overflow = ""; }
