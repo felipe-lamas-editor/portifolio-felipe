@@ -11,10 +11,11 @@ Itens que ficam para depois da primeira versão do site.
 ## Conteúdo
 
 - [ ] Preencher a pasta `avaliacoes/` (hoje está vazia).
-- [ ] Confirmar quais PDFs de clientes podem ficar públicos (simulados SAEB, avaliações, LabS, Stellare).
-- [ ] Escolher a foto para a abertura do site.
+- [x] Confirmar quais PDFs de clientes podem ficar públicos (regra: PDF na pasta = PDF no site).
+- [ ] Trazer novas imagens de livros didáticos (as antigas foram retiradas).
+- [x] Escolher a foto para a abertura do site.
 
 ## Publicação
 
-- [ ] Decidir onde hospedar o site (GitHub Pages exige o repositório público no plano gratuito).
+- [x] Hospedar no GitHub Pages: https://felipe-lamas-editor.github.io/portifolio-felipe/
 - [ ] Domínio próprio (opcional).
