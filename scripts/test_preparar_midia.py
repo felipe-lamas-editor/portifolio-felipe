@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -26,6 +27,14 @@ class TestNomes(unittest.TestCase):
         self.assertEqual(pm.slug_unico("turismo_4517526121_o.jpg", usados), "turismo-2")
         self.assertEqual(pm.slug_unico("turismo_3253659038_o.jpg", usados), "turismo-3")
 
+    def test_grupo_do_pdf(self):
+        self.assertEqual(pm.grupo_do_pdf("LabS-LP-2ANO.pdf"), "labs")
+        self.assertEqual(pm.grupo_do_pdf("Atividade_06_LabS_EFAI2_LP_Leitura.pdf"), "labs")
+        self.assertEqual(pm.grupo_do_pdf("3S_M1_HI_P01_STELLARE_EM.pdf"), "planos-de-aula")
+        self.assertEqual(pm.grupo_do_pdf("8º ANO - SIMULADO SAEB _ LP-MAT.pdf"), "avaliacoes")
+        self.assertEqual(pm.grupo_do_pdf("AVALIAÇÃO-FINAL-2º Ano-LP-MAT_Baixa Visão.pdf"), "avaliacoes")
+        self.assertEqual(pm.grupo_do_pdf("Catalogo editora.pdf"), "outros")
+
     def test_titulo_de(self):
         self.assertEqual(pm.titulo_de("capa-moto-verde-ed35_5609566109_o.jpg"),
                          "Capa moto verde ed35")
@@ -37,9 +46,38 @@ class TestDimensoes(unittest.TestCase):
         self.assertEqual(pm.dimensoes(img), (431, 567))
 
     def test_entrada_da_galeria_tem_largura_e_altura(self):
-        dados = pm.preparar()
-        item = next(i for i in dados["galeria"] if i["mini"].endswith("capa-moto-verde-ed35-mini.jpg"))
+        with tempfile.TemporaryDirectory() as raiz:
+            os.makedirs(os.path.join(raiz, "revistas"))
+            shutil.copy2(os.path.join(pm.RAIZ, "revistas", "capa-moto-verde-ed35_5609566109_o.jpg"),
+                         os.path.join(raiz, "revistas"))
+            item = pm.preparar_galeria(raiz)[0]
         self.assertEqual((item["largura"], item["altura"]), (365, 480))  # tamanho da miniatura
+
+
+class TestAtualizacao(unittest.TestCase):
+    def test_recopia_quando_original_mudou(self):
+        with tempfile.TemporaryDirectory() as d:
+            origem, destino = os.path.join(d, "a.pdf"), os.path.join(d, "b.pdf")
+            with open(destino, "w") as f:
+                f.write("velho")
+            with open(origem, "w") as f:
+                f.write("novo")
+            os.utime(destino, (1, 1))  # destino antigo
+            self.assertTrue(pm.copiar_se_mudou(origem, destino))
+            with open(destino) as f:
+                self.assertEqual(f.read(), "novo")
+            self.assertFalse(pm.copiar_se_mudou(origem, destino))  # já atualizado
+
+    def test_estante_marca_pdfs_da_pasta_como_liberados(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            pasta = os.path.join(raiz, "materiais-de-apoio-educacional")
+            os.makedirs(pasta)
+            shutil.copy2(os.path.join(pm.RAIZ, "assets", "curriculo-felipe-lamas.pdf"),
+                         os.path.join(pasta, "Exemplo 1º ano.pdf"))
+            estante = pm.preparar_estante(raiz)
+            self.assertTrue(os.path.exists(os.path.join(raiz, estante[0]["capa"])))
+        self.assertEqual(len(estante), 1)
+        self.assertTrue(estante[0]["liberado"])
 
 
 class TestDados(unittest.TestCase):

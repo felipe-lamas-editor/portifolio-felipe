@@ -1,0 +1,2 @@
+page-flip 2.0.7 (MIT) — npm page-flip
+pdfjs-dist 6.5.438 (Apache-2.0) — npm pdfjs-dist; .mjs renomeados para .js

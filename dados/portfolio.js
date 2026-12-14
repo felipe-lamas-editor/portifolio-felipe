@@ -1230,128 +1230,66 @@ window.PORTFOLIO = {
     {
       "titulo": "2ª série EM SIMULADO SAEB LP MAT",
       "categoria": "materiais",
+      "grupo": "avaliacoes",
       "pdf": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat.pdf",
       "capa": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "3S M1 BIO P01 STELLARE EM",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/3s-m1-bio-p01-stellare-em.pdf",
-      "capa": "assets/pdf/3s-m1-bio-p01-stellare-em-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "3S M1 FI P01 STELLARE EM",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/3s-m1-fi-p01-stellare-em.pdf",
-      "capa": "assets/pdf/3s-m1-fi-p01-stellare-em-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "3S M1 HI P01 STELLARE EM",
       "categoria": "materiais",
+      "grupo": "planos-de-aula",
       "pdf": "assets/pdf/3s-m1-hi-p01-stellare-em.pdf",
       "capa": "assets/pdf/3s-m1-hi-p01-stellare-em-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "3S M1 MAT SOC GEO P01 STELLARE EM",
       "categoria": "materiais",
+      "grupo": "planos-de-aula",
       "pdf": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em.pdf",
       "capa": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "8º ANO SIMULADO SAEB LP MAT",
       "categoria": "materiais",
+      "grupo": "avaliacoes",
       "pdf": "assets/pdf/8o-ano-simulado-saeb-lp-mat.pdf",
       "capa": "assets/pdf/8o-ano-simulado-saeb-lp-mat-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "AVALIAÇÃO FINAL 2º Ano LP MAT",
       "categoria": "materiais",
+      "grupo": "avaliacoes",
       "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat.pdf",
       "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "AVALIAÇÃO FINAL 2º Ano LP MAT Baixa Visão",
       "categoria": "materiais",
+      "grupo": "avaliacoes",
       "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao.pdf",
       "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "Atividade 05 LabS EFAI2 LP Leitura",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/atividade-05-labs-efai2-lp-leitura.pdf",
-      "capa": "assets/pdf/atividade-05-labs-efai2-lp-leitura-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "Atividade 06 LabS EFAI2 LP Leitura",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/atividade-06-labs-efai2-lp-leitura.pdf",
-      "capa": "assets/pdf/atividade-06-labs-efai2-lp-leitura-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "LabS Estudante LP 2ANO",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/labs-estudante-lp-2ano.pdf",
-      "capa": "assets/pdf/labs-estudante-lp-2ano-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "LabS Estudante MAT 2ANO",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/labs-estudante-mat-2ano.pdf",
-      "capa": "assets/pdf/labs-estudante-mat-2ano-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "LabS LP 2ANO",
       "categoria": "materiais",
+      "grupo": "labs",
       "pdf": "assets/pdf/labs-lp-2ano.pdf",
       "capa": "assets/pdf/labs-lp-2ano-capa.jpg",
-      "liberado": false
+      "liberado": true
     },
     {
       "titulo": "LabS MAT 2ANO",
       "categoria": "materiais",
+      "grupo": "labs",
       "pdf": "assets/pdf/labs-mat-2ano.pdf",
       "capa": "assets/pdf/labs-mat-2ano-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "SC Cartão Resposta 2ª e 3ª séries SAEB 2026 em branco",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/sc-cartao-resposta-2a-e-3a-series-saeb-2026-em-branco.pdf",
-      "capa": "assets/pdf/sc-cartao-resposta-2a-e-3a-series-saeb-2026-em-branco-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "SC Cartão Resposta 8º e 9º anos SAEB 2026 em branco",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/sc-cartao-resposta-8o-e-9o-anos-saeb-2026-em-branco.pdf",
-      "capa": "assets/pdf/sc-cartao-resposta-8o-e-9o-anos-saeb-2026-em-branco-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "SC Cartão Resposta Final 20 Questões 2º ANO",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/sc-cartao-resposta-final-20-questoes-2o-ano.pdf",
-      "capa": "assets/pdf/sc-cartao-resposta-final-20-questoes-2o-ano-capa.jpg",
-      "liberado": false
-    },
-    {
-      "titulo": "SC Cartão Resposta Final 40 Questões 3º 4º 5º ANOS",
-      "categoria": "materiais",
-      "pdf": "assets/pdf/sc-cartao-resposta-final-40-questoes-3o-4o-5o-anos.pdf",
-      "capa": "assets/pdf/sc-cartao-resposta-final-40-questoes-3o-4o-5o-anos-capa.jpg",
-      "liberado": false
+      "liberado": true
     }
   ]
 };

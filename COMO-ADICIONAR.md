@@ -27,23 +27,33 @@ Imagem na galeria:
   "mini": "assets/img/revistas/capa-moto-verde-ed35-mini.jpg" },
 ```
 
-PDF na estante (abre como livro folheável):
-
-```js
-{ "titulo": "Simulado SAEB 8º ano", "categoria": "materiais",
-  "pdf": "assets/pdf/8o-ano-simulado-saeb-lp-mat.pdf",
-  "capa": "assets/pdf/8o-ano-simulado-saeb-lp-mat-capa.jpg",
-  "liberado": true },
-```
-
-- `liberado: false` esconde o PDF do site. Só mude para `true` o que o cliente autorizou.
 - `ano` pode ficar `null` se não souber.
 - Categorias: `revistas`, `livros-didaticos`, `avaliacoes`, `diversos`, `materiais`.
   Categoria sem nenhum item não aparece nos filtros.
 
+## PDFs da estante (abrem como livro folheável)
+
+1. Coloque o PDF em `materiais-de-apoio-educacional/`. **PDF na pasta = PDF no site.**
+2. Rode:
+
+   ```bash
+   python3 scripts/preparar_midia.py --so-estante
+   ```
+
+   Isso copia o PDF, gera a capa (primeira página) e atualiza só a estante, sem mexer na galeria.
+   Se você trocar um PDF por uma versão nova, rode de novo: ele é recopiado.
+3. O grupo é escolhido pelo nome do arquivo:
+   - tem **LabS** → LabS
+   - tem **Stellare** ou **plano** → Planos de aula
+   - tem **simulado**, **avaliação**, **SAEB** ou **prova** → Avaliações
+   - nenhum desses → Outros
+   Para forçar outro grupo, edite o campo `"grupo"` em `dados/portfolio.js`.
+4. Para tirar um PDF do site, apague da pasta e rode o comando de novo (ou mude `"liberado"` para `false`).
+
 ## Trocar a foto
 
-Substitua `assets/img/foto-felipe.jpg` por sua foto (vertical, de preferência 900×1100 px ou maior).
+O site usa `assets/img/foto-felipe-rosto.jpg`: uma foto quadrada, recortada no rosto (336×336 px ou maior).
+Substitua esse arquivo mantendo o mesmo nome (extensão `.jpg` em minúsculas).
 
 ## Ver o site no seu computador
 

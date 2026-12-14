@@ -96,19 +96,30 @@
   }
   secaoEstante.hidden = false;
   var estante = document.getElementById("estante");
-  livros.forEach(function (livro) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "livro";
-    b.innerHTML = '<img loading="lazy" alt=""><span></span>';
-    b.querySelector("img").src = livro.capa;
-    b.querySelector("span").textContent = livro.titulo;
-    b.addEventListener("click", function () { abrirLivro(livro); });
-    estante.appendChild(b);
+  P.agruparEstante(livros).forEach(function (grupo) {
+    var bloco = document.createElement("div");
+    bloco.className = "grupo-estante";
+    var h = document.createElement("h3");
+    h.textContent = grupo.rotulo;
+    var prateleira = document.createElement("div");
+    prateleira.className = "prateleira";
+    grupo.itens.forEach(function (livro) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "livro";
+      b.setAttribute("aria-label", "Folhear: " + livro.titulo);
+      b.innerHTML = '<img loading="lazy" alt="">';
+      b.querySelector("img").src = livro.capa;
+      b.addEventListener("click", function () { abrirLivro(livro); });
+      prateleira.appendChild(b);
+    });
+    bloco.appendChild(h);
+    bloco.appendChild(prateleira);
+    estante.appendChild(bloco);
   });
 
   function abrirLivro(livro) {
-    // Com o dFlip instalado (vendor/dflip), abre como livro folheável; sem ele, abre o PDF numa aba.
+    // Com o folheador carregado (js/folheador.js), abre como livro; sem ele, abre o PDF numa aba.
     if (window.Portfolio.abrirFlipbook) return window.Portfolio.abrirFlipbook(livro);
     window.open(livro.pdf, "_blank", "noopener");
   }

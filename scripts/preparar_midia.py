@@ -4,6 +4,7 @@
 Uso (na pasta do portfólio):
     python3 scripts/preparar_midia.py                 # gera mídia; não mexe num portfolio.js já existente
     python3 scripts/preparar_midia.py --sobrescrever  # regenera também o portfolio.js
+    python3 scripts/preparar_midia.py --so-estante    # só atualiza a estante de PDFs
 
 Os arquivos originais nunca são alterados.
 """
@@ -53,6 +54,22 @@ def slug_unico(nome, usados):
     return slug
 
 
+# grupo da estante pelo nome do arquivo (primeira regra que bater)
+GRUPOS_PDF = [
+    ("labs", ("labs",)),
+    ("planos-de-aula", ("stellare", "plano")),
+    ("avaliacoes", ("simulado", "avaliacao", "saeb", "prova")),
+]
+
+
+def grupo_do_pdf(nome):
+    chave = slugify(nome)
+    for grupo, palavras in GRUPOS_PDF:
+        if any(p in chave for p in palavras):
+            return grupo
+    return "outros"
+
+
 def titulo_de(nome):
     base = _sem_extensao_e_sufixo(nome)
     base = re.sub(r"[-_]+", " ", base)
@@ -96,8 +113,16 @@ def _redimensionar(origem, destino, maximo):
                    capture_output=True, check=True)
 
 
+def copiar_se_mudou(origem, destino):
+    """Copia se o destino não existe ou se o original é mais novo. Devolve True se copiou."""
+    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem):
+        return False
+    shutil.copy2(origem, destino)
+    return True
+
+
 def _capa_pdf(pdf, destino):
-    if os.path.exists(destino):
+    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(pdf):
         return
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["qlmanage", "-t", "-s", "600", "-o", tmp, pdf],
@@ -107,45 +132,69 @@ def _capa_pdf(pdf, destino):
                         png, "--out", destino], capture_output=True, check=True)
 
 
-def preparar(raiz=RAIZ):
-    galeria, estante = [], []
-    usados = set()
+def preparar_estante(raiz=RAIZ):
+    """PDFs nas pastas de origem vão para a estante. Estar na pasta = liberado para o site."""
+    estante, usados = [], set()
     for pasta, cat in PASTAS.items():
         origem_dir = os.path.join(raiz, pasta)
         if not os.path.isdir(origem_dir):
             continue
         for nome in sorted(os.listdir(origem_dir)):
-            origem = os.path.join(origem_dir, nome)
-            ext = os.path.splitext(nome)[1].lower()
-            if ext not in IMAGENS and ext != ".pdf":
+            if os.path.splitext(nome)[1].lower() != ".pdf":
                 continue
-            slug = slug_unico(nome, usados)
-            if ext in IMAGENS:
-                rel = "assets/img/%s/%s" % (cat, slug)
-                os.makedirs(os.path.join(raiz, os.path.dirname(rel)), exist_ok=True)
-                _redimensionar(origem, os.path.join(raiz, rel + ".jpg"), TAM_GRANDE)
-                mini = os.path.join(raiz, rel + "-mini.jpg")
-                _redimensionar(origem, mini, TAM_MINI)
-                largura, altura = dimensoes(mini)
-                galeria.append({"titulo": titulo_de(nome), "categoria": cat, "ano": None,
-                                "imagem": rel + ".jpg", "mini": rel + "-mini.jpg",
-                                "largura": largura, "altura": altura})
-            elif ext == ".pdf":
-                rel = "assets/pdf/%s" % slug
-                os.makedirs(os.path.join(raiz, "assets/pdf"), exist_ok=True)
-                destino = os.path.join(raiz, rel + ".pdf")
-                if not os.path.exists(destino):
-                    shutil.copy2(origem, destino)
-                _capa_pdf(origem, os.path.join(raiz, rel + "-capa.jpg"))
-                estante.append({"titulo": titulo_de(nome), "categoria": cat,
-                                "pdf": rel + ".pdf", "capa": rel + "-capa.jpg",
-                                "liberado": False})
-    return {"galeria": galeria, "estante": estante}
+            origem = os.path.join(origem_dir, nome)
+            rel = "assets/pdf/%s" % slug_unico(nome, usados)
+            os.makedirs(os.path.join(raiz, "assets/pdf"), exist_ok=True)
+            copiar_se_mudou(origem, os.path.join(raiz, rel + ".pdf"))
+            _capa_pdf(origem, os.path.join(raiz, rel + "-capa.jpg"))
+            estante.append({"titulo": titulo_de(nome), "categoria": cat,
+                            "grupo": grupo_do_pdf(nome),
+                            "pdf": rel + ".pdf", "capa": rel + "-capa.jpg",
+                            "liberado": True})
+    return estante
+
+
+def preparar_galeria(raiz=RAIZ):
+    galeria, usados = [], set()
+    for pasta, cat in PASTAS.items():
+        origem_dir = os.path.join(raiz, pasta)
+        if not os.path.isdir(origem_dir):
+            continue
+        for nome in sorted(os.listdir(origem_dir)):
+            if os.path.splitext(nome)[1].lower() not in IMAGENS:
+                continue
+            origem = os.path.join(origem_dir, nome)
+            rel = "assets/img/%s/%s" % (cat, slug_unico(nome, usados))
+            os.makedirs(os.path.join(raiz, os.path.dirname(rel)), exist_ok=True)
+            _redimensionar(origem, os.path.join(raiz, rel + ".jpg"), TAM_GRANDE)
+            mini = os.path.join(raiz, rel + "-mini.jpg")
+            _redimensionar(origem, mini, TAM_MINI)
+            largura, altura = dimensoes(mini)
+            galeria.append({"titulo": titulo_de(nome), "categoria": cat, "ano": None,
+                            "imagem": rel + ".jpg", "mini": rel + "-mini.jpg",
+                            "largura": largura, "altura": altura})
+    return galeria
+
+
+def preparar(raiz=RAIZ):
+    return {"galeria": preparar_galeria(raiz), "estante": preparar_estante(raiz)}
+
+
+def ler_dados(caminho):
+    texto = open(caminho, encoding="utf-8").read()
+    corpo = texto.split("window.PORTFOLIO = ", 1)[1].rstrip().rstrip(";")
+    return json.loads(corpo)
 
 
 if __name__ == "__main__":
-    dados = preparar()
     caminho = os.path.join(RAIZ, "dados", "portfolio.js")
+    if "--so-estante" in sys.argv and os.path.exists(caminho):
+        dados = ler_dados(caminho)
+        dados["estante"] = preparar_estante()
+        salvar_dados(dados, caminho, sobrescrever=True)
+        print("Estante atualizada: %d PDFs. Galeria mantida." % len(dados["estante"]))
+        sys.exit(0)
+    dados = preparar()
     escreveu = salvar_dados(dados, caminho, sobrescrever="--sobrescrever" in sys.argv)
     print("%d imagens, %d PDFs." % (len(dados["galeria"]), len(dados["estante"])))
     print("portfolio.js " + ("gerado." if escreveu else "mantido (já existe; use --sobrescrever)."))

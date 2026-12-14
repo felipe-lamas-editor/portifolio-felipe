@@ -49,6 +49,26 @@
     igual(P.estanteVisivel([{ titulo: "A", capa: "a.jpg", liberado: true }]), []);
   });
 
+  teste("agruparEstante segue a ordem avaliações, LabS, planos e põe desconhecido no fim", function () {
+    var g = P.agruparEstante([
+      { titulo: "P", grupo: "planos-de-aula" }, { titulo: "A1", grupo: "avaliacoes" },
+      { titulo: "X", grupo: "catalogos" }, { titulo: "L", grupo: "labs" },
+      { titulo: "A2", grupo: "avaliacoes" }, { titulo: "S" }
+    ]);
+    igual(g.map(function (x) { return x.rotulo + ":" + x.itens.length; }),
+      ["Avaliações:2", "LabS:1", "Planos de aula:1", "catalogos:1", "Outros:1"]);
+  });
+
+  teste("tamanhoPagina: A4 em livro aberto numa tela 1280x800 cabe pela altura", function () {
+    igual(P.tamanhoPagina(595, 842, 1280, 800, false), { largura: 452, altura: 640 });
+  });
+  teste("tamanhoPagina: A4 no celular (uma página) cabe pela largura", function () {
+    igual(P.tamanhoPagina(595, 842, 375, 812, true), { largura: 345, altura: 488 });
+  });
+  teste("deveSerRetrato: telas estreitas mostram uma página por vez", function () {
+    igual([P.deveSerRetrato(375), P.deveSerRetrato(860), P.deveSerRetrato(1280)], [true, true, false]);
+  });
+
   document.getElementById("resumo").innerHTML =
     "<b class='" + (falhas ? "falha" : "ok") + "'>" + ok + " passaram, " + falhas + " falharam</b>";
   window.RESULTADO_TESTES = { ok: ok, falhas: falhas };
