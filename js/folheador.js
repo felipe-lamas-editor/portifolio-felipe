@@ -70,16 +70,34 @@
     });
   }
 
+  // Destruir um PDF no meio de um desenho trava o PDF.js 6 na aba inteira.
+  // Por isso os PDFs abertos ficam guardados (reabrir fica instantâneo) e só o desenho é interrompido.
+  var documentos = {};
+  var liberacao = Promise.resolve();
+
   function fechar() {
     if (livroAtual) {
-      livroAtual.cancelado = true;
-      try { livroAtual.flip.destroy(); } catch (e) { /* já destruído */ }
-      if (livroAtual.tarefa) livroAtual.tarefa.destroy();
+      var e = livroAtual;
+      e.cancelado = true;
+      try { if (e.flip) e.flip.destroy(); } catch (err) { /* já destruído */ }
+      var desenho = e.desenho;
+      if (desenho) desenho.cancel();
+      var parou = desenho ? desenho.promise.catch(function () {}) : Promise.resolve();
+      liberacao = liberacao.then(function () { return parou; });
       livroAtual = null;
     }
-    palco.innerHTML = "";
+    novoPalco();
     tela.hidden = true;
     document.body.style.overflow = "";
+  }
+
+  // O StPageFlip remove o próprio quadro da página ao ser destruído: cada livro ganha um quadro novo.
+  function novoPalco() {
+    var novo = document.createElement("div");
+    novo.className = "fl-palco";
+    if (palco && palco.parentNode) palco.parentNode.replaceChild(novo, palco);
+    else tela.insertBefore(novo, tela.querySelector(".fl-prox"));
+    palco = novo;
   }
 
   function atualizarContador(flip, total) {
@@ -89,13 +107,15 @@
     contador.textContent = (fim > i ? i + "–" + fim : i) + " de " + total;
   }
 
-  function desenhar(pagina, canvas, alturaAlvo) {
+  function desenhar(pagina, canvas, alturaAlvo, estado) {
     var v1 = pagina.getViewport({ scale: 1 });
     var dpr = Math.min(global.devicePixelRatio || 1, 2);
     var v = pagina.getViewport({ scale: (alturaAlvo / v1.height) * dpr });
     canvas.width = Math.floor(v.width);
     canvas.height = Math.floor(v.height);
-    return pagina.render({ canvasContext: canvas.getContext("2d"), viewport: v, canvas: canvas }).promise;
+    var tarefa = pagina.render({ canvasContext: canvas.getContext("2d"), viewport: v, canvas: canvas });
+    estado.desenho = tarefa;
+    return tarefa.promise.then(function () { if (estado.desenho === tarefa) estado.desenho = null; });
   }
 
   P.abrirFlipbook = function (livro) {
@@ -106,14 +126,19 @@
     aviso.textContent = "Abrindo…";
     aviso.hidden = false;
     contador.textContent = "";
-    var estado = { cancelado: false, flip: null, doc: null, tarefa: null };
+    var estado = { cancelado: false, flip: null, doc: null, desenho: null };
     livroAtual = estado;
 
-    Promise.all([pdfjs(), pageFlip()]).then(function (libs) {
+    Promise.all([pdfjs(), pageFlip(), liberacao]).then(function (libs) {
+      if (estado.cancelado) return;
       var lib = libs[0], St = libs[1];
-      estado.tarefa = lib.getDocument({ url: new URL(livro.pdf, document.baseURI).href });
-      return estado.tarefa.promise.then(function (doc) {
-        if (estado.cancelado) return estado.tarefa.destroy();
+      var url = new URL(livro.pdf, document.baseURI).href;
+      if (!documentos[url]) {
+        documentos[url] = lib.getDocument({ url: url }).promise;
+        documentos[url].catch(function () { delete documentos[url]; });
+      }
+      return documentos[url].then(function (doc) {
+        if (estado.cancelado) return;
         estado.doc = doc;
         return doc.getPage(1).then(function (primeira) {
           var v = primeira.getViewport({ scale: 1 });
@@ -127,7 +152,7 @@
             palco.appendChild(div);
             paginas.push(div);
           }
-          return desenhar(primeira, paginas[0].firstChild, t.altura).then(function () {
+          return desenhar(primeira, paginas[0].firstChild, t.altura, estado).then(function () {
             if (estado.cancelado) return;
             var flip = new St.PageFlip(palco, {
               width: t.largura, height: t.altura, size: "fixed",
@@ -144,7 +169,7 @@
             paginas.slice(1).forEach(function (div, i) {
               fila = fila.then(function () {
                 if (estado.cancelado) return;
-                return doc.getPage(i + 2).then(function (pg) { return desenhar(pg, div.firstChild, t.altura); });
+                return doc.getPage(i + 2).then(function (pg) { if (estado.cancelado) return; return desenhar(pg, div.firstChild, t.altura, estado); });
               });
             });
             return fila;
