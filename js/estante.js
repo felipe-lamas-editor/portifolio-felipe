@@ -5,7 +5,8 @@
   P.GRUPOS_ESTANTE = [
     { chave: "avaliacoes", rotulo: "Avaliações" },
     { chave: "labs", rotulo: "LabS" },
-    { chave: "planos-de-aula", rotulo: "Planos de aula" }
+    { chave: "planos-de-aula", rotulo: "Planos de aula" },
+    { chave: "catalogos", rotulo: "Catálogos" }
   ];
 
   // Agrupa na ordem de GRUPOS_ESTANTE; grupos desconhecidos vêm depois, "Outros" por último.

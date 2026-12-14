@@ -1276,6 +1276,22 @@ window.PORTFOLIO = {
       "liberado": true
     },
     {
+      "titulo": "Catalogo Literatura 24 25",
+      "categoria": "materiais",
+      "grupo": "catalogos",
+      "pdf": "assets/pdf/catalogo-literatura-24-25.pdf",
+      "capa": "assets/pdf/catalogo-literatura-24-25-capa.jpg",
+      "liberado": true
+    },
+    {
+      "titulo": "Catálogo Acerta Mais ENEM 2025",
+      "categoria": "materiais",
+      "grupo": "catalogos",
+      "pdf": "assets/pdf/catalogo-acerta-mais-enem-2025.pdf",
+      "capa": "assets/pdf/catalogo-acerta-mais-enem-2025-capa.jpg",
+      "liberado": true
+    },
+    {
       "titulo": "LabS LP 2ANO",
       "categoria": "materiais",
       "grupo": "labs",

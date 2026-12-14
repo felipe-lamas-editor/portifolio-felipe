@@ -33,7 +33,9 @@ class TestNomes(unittest.TestCase):
         self.assertEqual(pm.grupo_do_pdf("3S_M1_HI_P01_STELLARE_EM.pdf"), "planos-de-aula")
         self.assertEqual(pm.grupo_do_pdf("8º ANO - SIMULADO SAEB _ LP-MAT.pdf"), "avaliacoes")
         self.assertEqual(pm.grupo_do_pdf("AVALIAÇÃO-FINAL-2º Ano-LP-MAT_Baixa Visão.pdf"), "avaliacoes")
-        self.assertEqual(pm.grupo_do_pdf("Catalogo editora.pdf"), "outros")
+        self.assertEqual(pm.grupo_do_pdf("Catalogo Literatura 24-25.pdf"), "catalogos")
+        self.assertEqual(pm.grupo_do_pdf("Catálogo Acerta Mais ENEM 2025.pdf"), "catalogos")
+        self.assertEqual(pm.grupo_do_pdf("Apresentacao editora.pdf"), "outros")
 
     def test_titulo_de(self):
         self.assertEqual(pm.titulo_de("capa-moto-verde-ed35_5609566109_o.jpg"),
@@ -70,7 +72,7 @@ class TestAtualizacao(unittest.TestCase):
 
     def test_estante_marca_pdfs_da_pasta_como_liberados(self):
         with tempfile.TemporaryDirectory() as raiz:
-            pasta = os.path.join(raiz, "materiais-de-apoio-educacional")
+            pasta = os.path.join(raiz, "pdfs-flip")
             os.makedirs(pasta)
             shutil.copy2(os.path.join(pm.RAIZ, "assets", "curriculo-felipe-lamas.pdf"),
                          os.path.join(pasta, "Exemplo 1º ano.pdf"))
@@ -78,6 +80,34 @@ class TestAtualizacao(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(raiz, estante[0]["capa"])))
         self.assertEqual(len(estante), 1)
         self.assertTrue(estante[0]["liberado"])
+
+
+class TestPdfGrande(unittest.TestCase):
+    def test_pdf_acima_do_limite_vira_versao_leve(self):
+        import Quartz
+        import comprimir_pdf
+        with tempfile.TemporaryDirectory() as d:
+            origem, destino = os.path.join(d, "grande.pdf"), os.path.join(d, "site.pdf")
+            ret = Quartz.CGRectMake(0, 0, 300, 400)
+            ctx = Quartz.CGPDFContextCreateWithURL(comprimir_pdf._url(origem), ret, None)
+            for _ in range(2):
+                Quartz.CGContextBeginPage(ctx, ret)
+                Quartz.CGContextSetRGBFillColor(ctx, 0.9, 0.3, 0.2, 1)
+                Quartz.CGContextFillRect(ctx, Quartz.CGRectMake(20, 20, 100, 100))
+                Quartz.CGContextEndPage(ctx)
+            Quartz.CGPDFContextClose(ctx)
+            limite = pm.LIMITE_PDF_MB
+            pm.LIMITE_PDF_MB = 0  # qualquer PDF conta como "grande"
+            try:
+                self.assertTrue(pm.publicar_pdf(origem, destino))
+            finally:
+                pm.LIMITE_PDF_MB = limite
+            doc = Quartz.CGPDFDocumentCreateWithURL(comprimir_pdf._url(destino))
+            self.assertEqual(Quartz.CGPDFDocumentGetNumberOfPages(doc), 2)
+            caixa = Quartz.CGPDFPageGetBoxRect(Quartz.CGPDFDocumentGetPage(doc, 1), Quartz.kCGPDFMediaBox)
+            self.assertEqual((caixa.size.width, caixa.size.height), (300, 400))
+            # não regrava se o original não mudou
+            self.assertFalse(pm.publicar_pdf(origem, destino))
 
 
 class TestDados(unittest.TestCase):

@@ -4,6 +4,18 @@
   var P = global.Portfolio = global.Portfolio || {};
 
   // ---- Lógica pura (testada em tests/testes.js) ----
+  // Só as páginas perto da aberta ficam desenhadas (livros grandes não estouram a memória do celular).
+  // Ordem: a atual primeiro, depois alternando para frente e para trás.
+  var ANTES = 4, DEPOIS = 7;
+  P.paginasPerto = function (atual, total) {
+    var lista = [atual];
+    for (var d = 1; d <= DEPOIS; d++) {
+      if (atual + d < total) lista.push(atual + d);
+      if (d <= ANTES && atual - d >= 0) lista.push(atual - d);
+    }
+    return lista;
+  };
+
   P.deveSerRetrato = function (larguraTela) { return larguraTela <= 860; };
 
   P.tamanhoPagina = function (larguraPdf, alturaPdf, larguraTela, alturaTela, retrato) {
@@ -164,15 +176,33 @@
             aviso.hidden = true;
             atualizarContador(flip, doc.numPages);
             flip.on("flip", function () { atualizarContador(flip, doc.numPages); });
-            // desenha as demais páginas em sequência
-            var fila = Promise.resolve();
-            paginas.slice(1).forEach(function (div, i) {
-              fila = fila.then(function () {
-                if (estado.cancelado) return;
-                return doc.getPage(i + 2).then(function (pg) { if (estado.cancelado) return; return desenhar(pg, div.firstChild, t.altura, estado); });
+            // desenha as páginas perto da aberta, uma de cada vez, e apaga as distantes
+            var desenhadas = { 0: true }, ocupado = false;
+            function atualizarPaginas() {
+              if (estado.cancelado || ocupado) return;
+              var perto = P.paginasPerto(flip.getCurrentPageIndex(), doc.numPages);
+              Object.keys(desenhadas).forEach(function (k) {
+                if (perto.indexOf(+k) < 0) {
+                  var c = paginas[k].firstChild;
+                  c.width = c.height = 0;
+                  delete desenhadas[k];
+                }
               });
-            });
-            return fila;
+              var falta = perto.filter(function (k) { return !desenhadas[k]; })[0];
+              if (falta === undefined) return;
+              ocupado = true;
+              doc.getPage(falta + 1).then(function (pg) {
+                if (estado.cancelado) return;
+                return desenhar(pg, paginas[falta].firstChild, t.altura, estado);
+              }).then(function () {
+                desenhadas[falta] = true;
+              }, function () { /* cancelado */ }).then(function () {
+                ocupado = false;
+                atualizarPaginas();
+              });
+            }
+            flip.on("flip", atualizarPaginas);
+            atualizarPaginas();
           });
         });
       });

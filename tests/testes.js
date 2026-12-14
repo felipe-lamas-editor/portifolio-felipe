@@ -49,14 +49,20 @@
     igual(P.estanteVisivel([{ titulo: "A", capa: "a.jpg", liberado: true }]), []);
   });
 
-  teste("agruparEstante segue a ordem avaliações, LabS, planos e põe desconhecido no fim", function () {
+  teste("agruparEstante segue a ordem avaliações, LabS, planos, catálogos e põe desconhecido no fim", function () {
     var g = P.agruparEstante([
       { titulo: "P", grupo: "planos-de-aula" }, { titulo: "A1", grupo: "avaliacoes" },
-      { titulo: "X", grupo: "catalogos" }, { titulo: "L", grupo: "labs" },
+      { titulo: "X", grupo: "revistas-x" }, { titulo: "C", grupo: "catalogos" }, { titulo: "L", grupo: "labs" },
       { titulo: "A2", grupo: "avaliacoes" }, { titulo: "S" }
     ]);
     igual(g.map(function (x) { return x.rotulo + ":" + x.itens.length; }),
-      ["Avaliações:2", "LabS:1", "Planos de aula:1", "catalogos:1", "Outros:1"]);
+      ["Avaliações:2", "LabS:1", "Planos de aula:1", "Catálogos:1", "revistas-x:1", "Outros:1"]);
+  });
+
+  teste("paginasPerto: começa pela atual e alterna para frente e para trás, dentro do livro", function () {
+    igual(P.paginasPerto(0, 152), [0, 1, 2, 3, 4, 5, 6, 7]);
+    igual(P.paginasPerto(50, 152), [50, 51, 49, 52, 48, 53, 47, 54, 46, 55, 56, 57]);
+    igual(P.paginasPerto(150, 152), [150, 151, 149, 148, 147, 146]);
   });
 
   teste("tamanhoPagina: A4 em livro aberto numa tela 1280x800 cabe pela altura", function () {

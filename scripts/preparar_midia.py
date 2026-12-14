@@ -25,7 +25,7 @@ PASTAS = {
     "livros-didaticos": "livros-didaticos",
     "avaliacoes": "avaliacoes",
     "diversos": "diversos",
-    "materiais-de-apoio-educacional": "materiais",
+    "pdfs-flip": "materiais",
 }
 IMAGENS = (".jpg", ".jpeg", ".png")
 TAM_GRANDE = 1600
@@ -56,6 +56,7 @@ def slug_unico(nome, usados):
 
 # grupo da estante pelo nome do arquivo (primeira regra que bater)
 GRUPOS_PDF = [
+    ("catalogos", ("catalogo",)),
     ("labs", ("labs",)),
     ("planos-de-aula", ("stellare", "plano")),
     ("avaliacoes", ("simulado", "avaliacao", "saeb", "prova")),
@@ -113,6 +114,23 @@ def _redimensionar(origem, destino, maximo):
                    capture_output=True, check=True)
 
 
+# PDFs maiores que isso ganham uma versão leve para o site (o GitHub recusa arquivos acima de 100 MB
+# e um PDF enorme demora para abrir no celular). O original na pasta não é alterado.
+LIMITE_PDF_MB = 20
+
+
+def publicar_pdf(origem, destino):
+    """Copia o PDF para o site; se for grande, grava a versão leve. Devolve True se gravou."""
+    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem):
+        return False
+    if os.path.getsize(origem) > LIMITE_PDF_MB * 1024 * 1024:
+        import comprimir_pdf  # só no macOS; carregado apenas quando precisa
+        print("Gerando versão leve de %s..." % os.path.basename(origem))
+        comprimir_pdf.comprimir(origem, destino)
+        return True
+    return copiar_se_mudou(origem, destino)
+
+
 def copiar_se_mudou(origem, destino):
     """Copia se o destino não existe ou se o original é mais novo. Devolve True se copiou."""
     if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem):
@@ -145,7 +163,7 @@ def preparar_estante(raiz=RAIZ):
             origem = os.path.join(origem_dir, nome)
             rel = "assets/pdf/%s" % slug_unico(nome, usados)
             os.makedirs(os.path.join(raiz, "assets/pdf"), exist_ok=True)
-            copiar_se_mudou(origem, os.path.join(raiz, rel + ".pdf"))
+            publicar_pdf(origem, os.path.join(raiz, rel + ".pdf"))
             _capa_pdf(origem, os.path.join(raiz, rel + "-capa.jpg"))
             estante.append({"titulo": titulo_de(nome), "categoria": cat,
                             "grupo": grupo_do_pdf(nome),

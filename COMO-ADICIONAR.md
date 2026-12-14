@@ -5,7 +5,7 @@ Tudo o que aparece no site vem da lista em `dados/portfolio.js`.
 ## Jeito rápido (recomendado)
 
 1. Copie a imagem (JPG/PNG) ou o PDF para a pasta da categoria:
-   `revistas/`, `livros-didaticos/`, `avaliacoes/`, `diversos/` ou `materiais-de-apoio-educacional/`.
+   `revistas/`, `livros-didaticos/`, `avaliacoes/`, `diversos/` ou `pdfs-flip/`.
 2. No Terminal, dentro da pasta do portfólio, rode:
 
    ```bash
@@ -33,7 +33,7 @@ Imagem na galeria:
 
 ## PDFs da estante (abrem como livro folheável)
 
-1. Coloque o PDF em `materiais-de-apoio-educacional/`. **PDF na pasta = PDF no site.**
+1. Coloque o PDF em `pdfs-flip/`. **PDF na pasta = PDF no site.** PDFs acima de 20 MB ganham sozinhos uma versão leve para o site; o seu original não muda.
 2. Rode:
 
    ```bash
@@ -43,6 +43,7 @@ Imagem na galeria:
    Isso copia o PDF, gera a capa (primeira página) e atualiza só a estante, sem mexer na galeria.
    Se você trocar um PDF por uma versão nova, rode de novo: ele é recopiado.
 3. O grupo é escolhido pelo nome do arquivo:
+   - tem **catálogo** → Catálogos
    - tem **LabS** → LabS
    - tem **Stellare** ou **plano** → Planos de aula
    - tem **simulado**, **avaliação**, **SAEB** ou **prova** → Avaliações
