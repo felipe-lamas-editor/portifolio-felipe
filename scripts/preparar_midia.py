@@ -119,16 +119,40 @@ def _redimensionar(origem, destino, maximo):
 LIMITE_PDF_MB = 20
 
 
-def publicar_pdf(origem, destino):
-    """Copia o PDF para o site; se for grande, grava a versão leve. Devolve True se gravou."""
-    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(origem):
+# Elementos a tirar dos PDFs na versão do site (um logo, por exemplo). Veja o próprio arquivo.
+AJUSTES_PDF = os.path.join(RAIZ, "dados", "ajustes-pdf.json")
+
+
+def ajustes_do_pdf(nome, caminho=None):
+    caminho = caminho or AJUSTES_PDF
+    if not os.path.exists(caminho):
+        return []
+    with open(caminho, encoding="utf-8") as f:
+        ajustes = json.load(f)
+    # o macOS grava acentos de nomes de arquivo de outro jeito (NFD): compara normalizado
+    alvo = unicodedata.normalize("NFC", nome)
+    for chave, valor in ajustes.items():
+        if unicodedata.normalize("NFC", chave) == alvo and isinstance(valor, dict):
+            return valor.get("cobrir", [])
+    return []
+
+
+def publicar_pdf(origem, destino, cobrir=()):
+    """Grava o PDF do site: cópia do original, versão leve (se for grande) e/ou com áreas cobertas.
+    Devolve True se gravou."""
+    referencia = os.path.getmtime(origem)
+    if cobrir and os.path.exists(AJUSTES_PDF):
+        referencia = max(referencia, os.path.getmtime(AJUSTES_PDF))  # ajustes mudaram: refaz
+    if os.path.exists(destino) and os.path.getmtime(destino) >= referencia:
         return False
-    if os.path.getsize(origem) > LIMITE_PDF_MB * 1024 * 1024:
+    grande = os.path.getsize(origem) > LIMITE_PDF_MB * 1024 * 1024
+    if grande or cobrir:
         import comprimir_pdf  # só no macOS; carregado apenas quando precisa
-        print("Gerando versão leve de %s..." % os.path.basename(origem))
-        comprimir_pdf.comprimir(origem, destino)
+        print("Gerando versão do site de %s..." % os.path.basename(origem))
+        comprimir_pdf.gerar(origem, destino, cobrir=cobrir, rasterizar_tudo=grande)
         return True
-    return copiar_se_mudou(origem, destino)
+    shutil.copy2(origem, destino)
+    return True
 
 
 def copiar_se_mudou(origem, destino):
@@ -163,8 +187,8 @@ def preparar_estante(raiz=RAIZ):
             origem = os.path.join(origem_dir, nome)
             rel = "assets/pdf/%s" % slug_unico(nome, usados)
             os.makedirs(os.path.join(raiz, "assets/pdf"), exist_ok=True)
-            publicar_pdf(origem, os.path.join(raiz, rel + ".pdf"))
-            _capa_pdf(origem, os.path.join(raiz, rel + "-capa.jpg"))
+            publicar_pdf(origem, os.path.join(raiz, rel + ".pdf"), ajustes_do_pdf(nome))
+            _capa_pdf(os.path.join(raiz, rel + ".pdf"), os.path.join(raiz, rel + "-capa.jpg"))  # da versão do site
             estante.append({"titulo": titulo_de(nome), "categoria": cat,
                             "grupo": grupo_do_pdf(nome),
                             "pdf": rel + ".pdf", "capa": rel + "-capa.jpg",

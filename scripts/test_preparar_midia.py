@@ -110,6 +110,36 @@ class TestPdfGrande(unittest.TestCase):
             self.assertFalse(pm.publicar_pdf(origem, destino))
 
 
+class TestCobrir(unittest.TestCase):
+    def test_area_coberta_some_e_paginas_sem_ajuste_ficam_em_vetor(self):
+        import Quartz
+        import comprimir_pdf as cp
+        with tempfile.TemporaryDirectory() as d:
+            origem, destino = os.path.join(d, "prova.pdf"), os.path.join(d, "site.pdf")
+            ret = Quartz.CGRectMake(0, 0, 200, 300)
+            ctx = Quartz.CGPDFContextCreateWithURL(cp._url(origem), ret, None)
+            for _ in range(2):  # quadrado vermelho de 20x20 pt a 10 pt do canto de cima à esquerda
+                Quartz.CGContextBeginPage(ctx, ret)
+                Quartz.CGContextSetRGBFillColor(ctx, 1, 0, 0, 1)
+                Quartz.CGContextFillRect(ctx, Quartz.CGRectMake(10, 270, 20, 20))
+                Quartz.CGContextEndPage(ctx)
+            Quartz.CGPDFContextClose(ctx)
+            cp.gerar(origem, destino, cobrir=[{"paginas": [1], "area": [8, 8, 32, 32]}])
+            doc = Quartz.CGPDFDocumentCreateWithURL(cp._url(destino))
+            for n, esperado in ((1, (1.0, 1.0, 1.0)), (2, (1.0, 0.0, 0.0))):
+                im = cp._jpeg_da_pagina(Quartz.CGPDFDocumentGetPage(doc, n), 200, 300, qualidade=1.0)
+                cor = cp._cor_do_pixel(im, 20, 20)
+                for c, e in zip(cor, esperado):
+                    self.assertAlmostEqual(c, e, delta=0.1)
+
+    def test_paginas_de(self):
+        import comprimir_pdf as cp
+        self.assertEqual(cp.paginas_de("4-6", 10), [4, 5, 6])
+        self.assertEqual(cp.paginas_de([1, 3], 10), [1, 3])
+        self.assertEqual(cp.paginas_de("todas", 3), [1, 2, 3])
+        self.assertEqual(cp.paginas_de("1,5-6", 9), [1, 5, 6])
+
+
 class TestDados(unittest.TestCase):
     def setUp(self):
         self.dados = {"galeria": [{"titulo": "A", "categoria": "revistas",

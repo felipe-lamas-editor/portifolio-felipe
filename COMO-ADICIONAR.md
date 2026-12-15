@@ -51,6 +51,13 @@ Imagem na galeria:
    Para forçar outro grupo, edite o campo `"grupo"` em `dados/portfolio.js`.
 4. Para tirar um PDF do site, apague da pasta e rode o comando de novo (ou mude `"liberado"` para `false`).
 
+## Tirar um elemento de um PDF (um logo, por exemplo)
+
+As áreas a esconder ficam em `dados/ajustes-pdf.json`, por nome do arquivo da pasta `pdfs-flip/`.
+O seu PDF original não muda: só a versão do site sai sem o elemento. Depois de editar o arquivo,
+rode `python3 scripts/preparar_midia.py --so-estante` (a capa da estante também é refeita).
+O mais fácil é pedir para o Claude: mande um print do elemento e diga em quais PDFs ele aparece.
+
 ## Trocar a foto
 
 O site usa `assets/img/foto-felipe-rosto.jpg`: uma foto quadrada, recortada no rosto (336×336 px ou maior).

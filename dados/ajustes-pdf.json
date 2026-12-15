@@ -1,0 +1,159 @@
+{
+  "_como_usar": "Para cada PDF da pasta pdfs-flip (nome exato do arquivo), as áreas a cobrir na versão do site. area = [esquerda, topo, direita, baixo] em pontos, a partir do canto de cima à esquerda da página (A4 = 595 x 842; as provas usam 581 x 780 nas páginas internas). paginas = número, lista [1, 3], faixa \"4-34\" ou \"todas\". A área é pintada com a cor que está logo à esquerda dela.",
+  "2ª série EM -SIMULADO SAEB _ LP-MAT.pdf": {
+    "cobrir": [
+      {
+        "nota": "logo GOVSC no cartão-resposta",
+        "paginas": [
+          1
+        ],
+        "area": [
+          34,
+          33.5,
+          131.5,
+          66
+        ]
+      },
+      {
+        "nota": "logo GOVSC na capa",
+        "paginas": [
+          3
+        ],
+        "area": [
+          55,
+          29,
+          112,
+          94
+        ]
+      },
+      {
+        "nota": "logo GOVSC no cabeçalho",
+        "paginas": "4-34",
+        "area": [
+          429.5,
+          37,
+          526,
+          68.5
+        ]
+      }
+    ]
+  },
+  "8º ANO - SIMULADO SAEB _ LP-MAT.pdf": {
+    "cobrir": [
+      {
+        "nota": "logo GOVSC na capa",
+        "paginas": [
+          3
+        ],
+        "area": [
+          55,
+          29,
+          112,
+          94
+        ]
+      }
+    ]
+  },
+  "AVALIAÇÃO-FINAL-2º Ano-LP-MAT.pdf": {
+    "cobrir": [
+      {
+        "nota": "logo Governo de Santa Catarina no cartão-resposta",
+        "paginas": [
+          1
+        ],
+        "area": [
+          37,
+          21,
+          174,
+          58
+        ]
+      },
+      {
+        "nota": "logo Rever & Aprender no cabeçalho",
+        "paginas": "3-14",
+        "area": [
+          438,
+          27,
+          525,
+          66
+        ]
+      },
+      {
+        "nota": "ícone Rever & Aprender no rodapé (o número da página é escrito de novo)",
+        "paginas": "3-18",
+        "area": [
+          276.5,
+          735,
+          304.5,
+          762.5
+        ],
+        "numero": {
+          "desconto": 2,
+          "centro": [
+            289.5,
+            748.3
+          ],
+          "tamanho": 9
+        }
+      }
+    ]
+  },
+  "AVALIAÇÃO-FINAL-2º Ano-LP-MAT_Baixa Visão.pdf": {
+    "cobrir": [
+      {
+        "nota": "logo Rever & Aprender no cabeçalho",
+        "paginas": "todas",
+        "area": [
+          438,
+          27,
+          525,
+          66
+        ]
+      },
+      {
+        "nota": "ícone Rever & Aprender no rodapé (o número da página é escrito de novo)",
+        "paginas": "todas",
+        "area": [
+          276.5,
+          735,
+          304.5,
+          762.5
+        ],
+        "numero": {
+          "desconto": 0,
+          "centro": [
+            289.5,
+            748.3
+          ],
+          "tamanho": 9
+        }
+      }
+    ]
+  },
+  "3S_M1_MAT_SOC_GEO_P01_STELLARE_EM.pdf": {
+    "cobrir": [
+      {
+        "nota": "logo editora órbita na primeira página",
+        "paginas": [
+          1
+        ],
+        "area": [
+          444,
+          35,
+          547,
+          65
+        ]
+      },
+      {
+        "nota": "logo editora órbita no cabeçalho (fica o 'PLANO DE AULA')",
+        "paginas": "2-22",
+        "area": [
+          468,
+          31.5,
+          547,
+          56
+        ]
+      }
+    ]
+  }
+}
