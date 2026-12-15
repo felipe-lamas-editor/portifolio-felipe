@@ -1231,80 +1231,80 @@ window.PORTFOLIO = {
       "titulo": "2ª série EM SIMULADO SAEB LP MAT",
       "categoria": "materiais",
       "grupo": "avaliacoes",
-      "pdf": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat.pdf",
-      "capa": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat-capa.jpg",
+      "pdf": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat.pdf?v=94821fa1",
+      "capa": "assets/pdf/2a-serie-em-simulado-saeb-lp-mat-capa.jpg?v=05e74fc7",
       "liberado": true
     },
     {
       "titulo": "3S M1 HI P01 STELLARE EM",
       "categoria": "materiais",
       "grupo": "planos-de-aula",
-      "pdf": "assets/pdf/3s-m1-hi-p01-stellare-em.pdf",
-      "capa": "assets/pdf/3s-m1-hi-p01-stellare-em-capa.jpg",
+      "pdf": "assets/pdf/3s-m1-hi-p01-stellare-em.pdf?v=0bd66685",
+      "capa": "assets/pdf/3s-m1-hi-p01-stellare-em-capa.jpg?v=ac8e1a6f",
       "liberado": true
     },
     {
       "titulo": "3S M1 MAT SOC GEO P01 STELLARE EM",
       "categoria": "materiais",
       "grupo": "planos-de-aula",
-      "pdf": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em.pdf",
-      "capa": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em-capa.jpg",
+      "pdf": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em.pdf?v=a3a8566e",
+      "capa": "assets/pdf/3s-m1-mat-soc-geo-p01-stellare-em-capa.jpg?v=0133b1a7",
       "liberado": true
     },
     {
       "titulo": "8º ANO SIMULADO SAEB LP MAT",
       "categoria": "materiais",
       "grupo": "avaliacoes",
-      "pdf": "assets/pdf/8o-ano-simulado-saeb-lp-mat.pdf",
-      "capa": "assets/pdf/8o-ano-simulado-saeb-lp-mat-capa.jpg",
+      "pdf": "assets/pdf/8o-ano-simulado-saeb-lp-mat.pdf?v=e272962a",
+      "capa": "assets/pdf/8o-ano-simulado-saeb-lp-mat-capa.jpg?v=44f1de2e",
       "liberado": true
     },
     {
       "titulo": "AVALIAÇÃO FINAL 2º Ano LP MAT",
       "categoria": "materiais",
       "grupo": "avaliacoes",
-      "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat.pdf",
-      "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-capa.jpg",
+      "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat.pdf?v=c64754cc",
+      "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-capa.jpg?v=b55d78ef",
       "liberado": true
     },
     {
       "titulo": "AVALIAÇÃO FINAL 2º Ano LP MAT Baixa Visão",
       "categoria": "materiais",
       "grupo": "avaliacoes",
-      "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao.pdf",
-      "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao-capa.jpg",
+      "pdf": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao.pdf?v=f11f37fe",
+      "capa": "assets/pdf/avaliacao-final-2o-ano-lp-mat-baixa-visao-capa.jpg?v=84cb158f",
       "liberado": true
     },
     {
       "titulo": "Catalogo Literatura 24 25",
       "categoria": "materiais",
       "grupo": "catalogos",
-      "pdf": "assets/pdf/catalogo-literatura-24-25.pdf",
-      "capa": "assets/pdf/catalogo-literatura-24-25-capa.jpg",
+      "pdf": "assets/pdf/catalogo-literatura-24-25.pdf?v=9dcf6018",
+      "capa": "assets/pdf/catalogo-literatura-24-25-capa.jpg?v=9a280f4a",
       "liberado": true
     },
     {
       "titulo": "Catálogo Acerta Mais ENEM 2025",
       "categoria": "materiais",
       "grupo": "catalogos",
-      "pdf": "assets/pdf/catalogo-acerta-mais-enem-2025.pdf",
-      "capa": "assets/pdf/catalogo-acerta-mais-enem-2025-capa.jpg",
+      "pdf": "assets/pdf/catalogo-acerta-mais-enem-2025.pdf?v=989c1f12",
+      "capa": "assets/pdf/catalogo-acerta-mais-enem-2025-capa.jpg?v=06270e40",
       "liberado": true
     },
     {
       "titulo": "LabS LP 2ANO",
       "categoria": "materiais",
       "grupo": "labs",
-      "pdf": "assets/pdf/labs-lp-2ano.pdf",
-      "capa": "assets/pdf/labs-lp-2ano-capa.jpg",
+      "pdf": "assets/pdf/labs-lp-2ano.pdf?v=956e5b4e",
+      "capa": "assets/pdf/labs-lp-2ano-capa.jpg?v=02565d53",
       "liberado": true
     },
     {
       "titulo": "LabS MAT 2ANO",
       "categoria": "materiais",
       "grupo": "labs",
-      "pdf": "assets/pdf/labs-mat-2ano.pdf",
-      "capa": "assets/pdf/labs-mat-2ano-capa.jpg",
+      "pdf": "assets/pdf/labs-mat-2ano.pdf?v=e29d47ba",
+      "capa": "assets/pdf/labs-mat-2ano-capa.jpg?v=881609c1",
       "liberado": true
     }
   ]

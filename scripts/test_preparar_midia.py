@@ -77,7 +77,7 @@ class TestAtualizacao(unittest.TestCase):
             shutil.copy2(os.path.join(pm.RAIZ, "assets", "curriculo-felipe-lamas.pdf"),
                          os.path.join(pasta, "Exemplo 1º ano.pdf"))
             estante = pm.preparar_estante(raiz)
-            self.assertTrue(os.path.exists(os.path.join(raiz, estante[0]["capa"])))
+            self.assertTrue(os.path.exists(os.path.join(raiz, estante[0]["capa"].split("?v=")[0])))
         self.assertEqual(len(estante), 1)
         self.assertTrue(estante[0]["liberado"])
 

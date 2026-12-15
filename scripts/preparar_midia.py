@@ -8,6 +8,7 @@ Uso (na pasta do portfólio):
 
 Os arquivos originais nunca são alterados.
 """
+import hashlib
 import json
 import os
 import re
@@ -163,6 +164,12 @@ def copiar_se_mudou(origem, destino):
     return True
 
 
+def _versionado(raiz, rel):
+    """`rel?v=xxxxxxxx`: o endereço muda quando o arquivo muda, e o navegador não mostra a versão velha."""
+    with open(os.path.join(raiz, rel), "rb") as f:
+        return "%s?v=%s" % (rel, hashlib.sha1(f.read()).hexdigest()[:8])
+
+
 def _capa_pdf(pdf, destino):
     if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(pdf):
         return
@@ -191,7 +198,8 @@ def preparar_estante(raiz=RAIZ):
             _capa_pdf(os.path.join(raiz, rel + ".pdf"), os.path.join(raiz, rel + "-capa.jpg"))  # da versão do site
             estante.append({"titulo": titulo_de(nome), "categoria": cat,
                             "grupo": grupo_do_pdf(nome),
-                            "pdf": rel + ".pdf", "capa": rel + "-capa.jpg",
+                            "pdf": _versionado(raiz, rel + ".pdf"),
+                            "capa": _versionado(raiz, rel + "-capa.jpg"),
                             "liberado": True})
     return estante
 
