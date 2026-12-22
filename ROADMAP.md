@@ -10,7 +10,6 @@ Itens que ficam para depois da primeira versão do site.
 
 ## Conteúdo
 
-- [ ] Preencher a pasta `avaliacoes/` (hoje está vazia).
 - [x] Confirmar quais PDFs de clientes podem ficar públicos (regra: PDF na pasta = PDF no site).
 - [ ] Trazer novas imagens de livros didáticos (as antigas foram retiradas).
 - [x] Escolher a foto para a abertura do site.
