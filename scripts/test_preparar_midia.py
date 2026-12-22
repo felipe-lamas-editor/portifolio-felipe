@@ -1,5 +1,6 @@
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -138,6 +139,65 @@ class TestCobrir(unittest.TestCase):
         self.assertEqual(cp.paginas_de([1, 3], 10), [1, 3])
         self.assertEqual(cp.paginas_de("todas", 3), [1, 2, 3])
         self.assertEqual(cp.paginas_de("1,5-6", 9), [1, 5, 6])
+
+
+VIDEO_DE_EXEMPLO = "/System/Library/CoreServices/NotificationCenter.app/Contents/Resources/mac_widgets-edu_full.mov"
+
+
+@unittest.skipUnless(os.path.exists(VIDEO_DE_EXEMPLO), "vídeo de exemplo do macOS não encontrado")
+class TestVideos(unittest.TestCase):
+    def test_video_vira_item_da_galeria(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            os.makedirs(os.path.join(raiz, "videos"))
+            shutil.copy(VIDEO_DE_EXEMPLO, os.path.join(raiz, "videos", "Reels Cliente 1.mov"))
+            itens = pm.preparar_videos(raiz)
+            self.assertEqual(len(itens), 1)
+            item = itens[0]
+            self.assertEqual(item["categoria"], "videos")
+            self.assertEqual(item["titulo"], "Reels Cliente 1")
+            self.assertTrue(item["video"].startswith("assets/video/reels-cliente-1.mp4?v="))
+            for chave in ("video", "imagem", "mini"):
+                self.assertTrue(os.path.exists(os.path.join(raiz, item[chave].split("?v=")[0])), chave)
+            self.assertGreater(item["largura"], 0)
+            # rodar de novo não refaz o vídeo
+            mp4 = os.path.join(raiz, "assets/video/reels-cliente-1.mp4")
+            antes = os.path.getmtime(mp4)
+            pm.preparar_videos(raiz)
+            self.assertEqual(os.path.getmtime(mp4), antes)
+
+    def test_imagem_com_mesmo_nome_vira_capa(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            os.makedirs(os.path.join(raiz, "videos"))
+            shutil.copy(VIDEO_DE_EXEMPLO, os.path.join(raiz, "videos", "abertura.mov"))
+            subprocess.run(["sips", "-s", "format", "png", "-z", "300", "200",
+                            "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns",
+                            "--out", os.path.join(raiz, "videos", "abertura.png")], capture_output=True, check=True)
+            item = pm.preparar_videos(raiz)[0]
+            self.assertEqual((item["largura"], item["altura"]), pm.dimensoes(os.path.join(raiz, "assets/video/abertura-mini.jpg")))
+            self.assertEqual(item["largura"] * 3, item["altura"] * 2)  # proporção da imagem (200x300), não do vídeo
+
+
+class TestVersoes(unittest.TestCase):
+    def test_chave_e_numero_da_versao(self):
+        self.assertEqual(pm.chave_de_versoes("41-VOCE-SABE - Criativo v2.mp4"), pm.chave_de_versoes("41-VOCE-SABE - Criativo.mp4"))
+        self.assertNotEqual(pm.chave_de_versoes("73-Sua-corrida.mp4"), pm.chave_de_versoes("74-Voce-acha.mp4"))
+        self.assertEqual([pm.numero_da_versao(n) for n in ("a.mp4", "a v2.mp4", "a_V3.mov")], [1, 2, 3])
+
+    @unittest.skipUnless(os.path.exists(VIDEO_DE_EXEMPLO), "vídeo de exemplo do macOS não encontrado")
+    def test_duas_versoes_viram_um_comparativo(self):
+        with tempfile.TemporaryDirectory() as raiz:
+            os.makedirs(os.path.join(raiz, "Vídeos"))
+            for n in ("Criativo v2.mov", "Criativo.mov", "Outro.mov"):
+                shutil.copy(VIDEO_DE_EXEMPLO, os.path.join(raiz, "Vídeos", n))
+            itens = pm.preparar_videos(raiz)
+            self.assertEqual([i["titulo"] for i in itens], ["Criativo (comparativo)", "Outro"])
+            cmp = itens[0]
+            self.assertEqual([c["rotulo"] for c in cmp["comparar"]], ["Versão 1", "Versão 2"])
+            self.assertTrue(cmp["comparar"][0]["video"].startswith("assets/video/criativo.mp4"))
+            self.assertTrue(cmp["comparar"][1]["video"].startswith("assets/video/criativo-v2.mp4"))
+            self.assertGreater(cmp["largura"], cmp["altura"])  # as duas capas lado a lado
+            self.assertNotIn("comparar", itens[1])
+            self.assertFalse(any(k.startswith("_") for i in itens for k in i))
 
 
 class TestDados(unittest.TestCase):

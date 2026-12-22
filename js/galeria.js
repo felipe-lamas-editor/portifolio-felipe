@@ -7,7 +7,8 @@
     { chave: "livros-didaticos", rotulo: "Livros didáticos" },
     { chave: "avaliacoes", rotulo: "Avaliações" },
     { chave: "materiais", rotulo: "Materiais educacionais" },
-    { chave: "diversos", rotulo: "Diversos" }
+    { chave: "diversos", rotulo: "Diversos" },
+    { chave: "videos", rotulo: "Vídeos" }
   ];
 
   P.rotuloDe = function (chave) {

@@ -79,7 +79,7 @@
       grade.innerHTML = "";
       visiveis.forEach(function (item, i) {
         var fig = document.createElement("figure");
-        fig.className = "peca";
+        fig.className = item.video ? "peca peca-video" : "peca";
         fig.tabIndex = 0;
         var img = document.createElement("img");
         img.loading = "lazy";
@@ -89,6 +89,19 @@
         // reserva o espaço antes de carregar, para a rolagem não "pular"
         if (item.largura && item.altura) { img.width = item.largura; img.height = item.altura; }
         fig.appendChild(img);
+        if (item.video) {
+          fig.setAttribute("aria-label", "Assistir: " + item.titulo);
+          var play = document.createElement("span");
+          play.className = "play";
+          play.setAttribute("aria-hidden", "true");
+          fig.appendChild(play);
+          if (item.comparar && item.comparar.length > 1) {
+            var selo = document.createElement("span");
+            selo.className = "selo";
+            selo.textContent = "Comparativo";
+            fig.appendChild(selo);
+          }
+        }
         fig.addEventListener("click", function () { abrir(i); });
         fig.addEventListener("keydown", function (e) { if (e.key === "Enter") abrir(i); });
         grade.appendChild(fig);
@@ -106,15 +119,45 @@
     // ---- Lightbox ----
     var lb = document.getElementById("lightbox");
     var lbImg = lb.querySelector("img");
+    var lbVideo = lb.querySelector("video");
+    var lbComparar = lb.querySelector(".lb-comparar");
     var atual = 0;
+    var comparativo = null;
+    function pararVideo() {
+      lbVideo.pause();
+      lbVideo.removeAttribute("src");
+      lbVideo.load();
+      lbVideo.hidden = true;
+      if (comparativo) { comparativo.parar(); comparativo = null; }
+      lbComparar.innerHTML = "";
+      lbComparar.hidden = true;
+    }
     function mostrar(i) {
       atual = (i + visiveis.length) % visiveis.length;
       var item = visiveis[atual];
-      lbImg.src = item.imagem;
-      lbImg.alt = item.titulo;
+      pararVideo();
+      if (item.comparar && item.comparar.length > 1) {
+        lbImg.hidden = true;
+        lbImg.removeAttribute("src");
+        lbComparar.hidden = false;
+        comparativo = P.montarComparativo(lbComparar, item);
+      } else if (item.video) {
+        lbImg.hidden = true;
+        lbImg.removeAttribute("src");
+        lbVideo.poster = item.imagem;
+        lbVideo.src = item.video;
+        lbVideo.setAttribute("aria-label", item.titulo);
+        lbVideo.hidden = false;
+        var tocando = lbVideo.play();
+        if (tocando && tocando.catch) tocando.catch(function () {});  // sem autoplay: fica o botão de play
+      } else {
+        lbImg.hidden = false;
+        lbImg.src = item.imagem;
+        lbImg.alt = item.titulo;
+      }
     }
     function abrir(i) { mostrar(i); lb.hidden = false; document.body.style.overflow = "hidden"; }
-    function fechar() { lb.hidden = true; lbImg.src = ""; document.body.style.overflow = ""; }
+    function fechar() { lb.hidden = true; lbImg.src = ""; pararVideo(); document.body.style.overflow = ""; }
     lb.querySelector(".lb-fechar").addEventListener("click", fechar);
     lb.querySelector(".lb-ant").addEventListener("click", function () { mostrar(atual - 1); });
     lb.querySelector(".lb-prox").addEventListener("click", function () { mostrar(atual + 1); });

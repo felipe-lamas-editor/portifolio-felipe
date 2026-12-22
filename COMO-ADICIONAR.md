@@ -51,6 +51,21 @@ Imagem na galeria:
    Para forçar outro grupo, edite o campo `"grupo"` em `dados/portfolio.js`.
 4. Para tirar um PDF do site, apague da pasta e rode o comando de novo (ou mude `"liberado"` para `false`).
 
+## Adicionar vídeos
+
+1. Coloque os vídeos (.mp4, .mov ou .m4v) na pasta `Vídeos/`.
+2. Rode `python3 scripts/preparar_midia.py --so-videos`.
+
+Eles aparecem no filtro **Vídeos** do Portfólio. O script faz uma versão leve para o site
+(720p, cerca de 17 MB por minuto) e tira a capa de um quadro do vídeo. Para escolher a capa,
+ponha na pasta uma imagem com o mesmo nome do vídeo (`Meu vídeo.jpg` para `Meu vídeo.mp4`).
+
+**Comparativo de edições:** duas versões com o mesmo nome, uma delas terminando em `v2`
+(`Criativo.mp4` e `Criativo v2.mp4`), viram um item só, que toca as duas lado a lado e
+sincronizadas. Uma `v3` entra como terceira versão.
+
+Seus vídeos originais não vão para o site nem para o GitHub, só a versão leve.
+
 ## Tirar um elemento de um PDF (um logo, por exemplo)
 
 As áreas a esconder ficam em `dados/ajustes-pdf.json`, por nome do arquivo da pasta `pdfs-flip/`.

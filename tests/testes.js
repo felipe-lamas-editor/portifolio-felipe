@@ -27,6 +27,12 @@
     var cats = P.categoriasComItens(itens.concat([{ titulo: "X", categoria: "sistemas", imagem: "x.jpg" }]));
     igual(cats[cats.length - 1], { chave: "sistemas", rotulo: "sistemas", total: 1 });
   });
+  teste("vídeos aparecem por último, com o rótulo Vídeos", function () {
+    var v = { titulo: "V1", categoria: "videos", imagem: "v1.jpg", video: "v1.mp4" };
+    var cats = P.categoriasComItens([v].concat(itens));
+    igual(cats[cats.length - 1], { chave: "videos", rotulo: "Vídeos", total: 1 });
+    igual(P.validar([v]).length, 1);
+  });
   teste("filtrar todos devolve tudo", function () { igual(P.filtrar(itens, "todos").length, 3); });
   teste("filtrar revistas devolve só revistas", function () {
     igual(P.filtrar(itens, "revistas").map(function (i) { return i.titulo; }), ["R1", "R2"]);
@@ -77,5 +83,8 @@
 
   document.getElementById("resumo").innerHTML =
     "<b class='" + (falhas ? "falha" : "ok") + "'>" + ok + " passaram, " + falhas + " falharam</b>";
+  teste("formatarTempo mostra minutos e segundos", function () {
+    igual([P.formatarTempo(0), P.formatarTempo(45.07), P.formatarTempo(66.5), P.formatarTempo(NaN)], ["0:00", "0:45", "1:06", "0:00"]);
+  });
   window.RESULTADO_TESTES = { ok: ok, falhas: falhas };
 })();

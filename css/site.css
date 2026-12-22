@@ -95,6 +95,32 @@ a { color: inherit; }
 .lightbox[hidden] { display: none; }
 .lightbox figure { max-width: 88vw; max-height: 90vh; text-align: center; }
 .lightbox img { max-width: 88vw; max-height: 82vh; object-fit: contain; margin: 0 auto; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.lightbox video { max-width: 88vw; max-height: 82vh; margin: 0 auto; display: block; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.lightbox video[hidden], .lightbox img[hidden] { display: none; }
+.peca-video { position: relative; }
+.lb-comparar[hidden] { display: none; }
+.cmp-videos { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+.cmp-coluna { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.cmp-rotulo { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+.cmp-coluna:first-child .cmp-rotulo { color: var(--laranja); }
+.cmp-coluna video { max-height: 70vh; max-width: 42vw; background: #000; cursor: pointer; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.cmp-barra { display: flex; align-items: center; gap: 14px; margin: 16px auto 0; max-width: 760px; color: #fff; font-size: 14px; }
+.lightbox .cmp-barra button { position: static; font-size: 14px; padding: 7px 12px; opacity: 1; border: 1.5px solid rgba(255,255,255,.5); border-radius: 4px; }
+.lightbox .cmp-barra .cmp-play { width: 44px; flex: none; }
+.cmp-barra input[type=range] { flex: 1; accent-color: var(--laranja); min-width: 60px; }
+.cmp-relogio { font-variant-numeric: tabular-nums; white-space: nowrap; opacity: .85; }
+.cmp-som { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lightbox .cmp-som button[aria-pressed="true"] { background: var(--laranja); border-color: var(--laranja); }
+@media (max-width: 700px) {
+  .cmp-videos { gap: 8px; }
+  .cmp-coluna video { max-width: 44vw; max-height: 58vh; }
+  .cmp-barra { flex-wrap: wrap; padding: 0 12px; }
+  .cmp-som { width: 100%; justify-content: center; }
+}
+.peca-video .play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(17,78,95,.85); border: 2px solid rgba(255,255,255,.9); pointer-events: none; transition: transform .15s, background .15s; }
+.peca-video .play::after { content: ""; position: absolute; left: 25px; top: 19px; border-style: solid; border-width: 12px 0 12px 19px; border-color: transparent transparent transparent #fff; }
+.peca-video .selo { position: absolute; left: 10px; top: 10px; background: var(--laranja); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .04em; padding: 4px 9px; border-radius: 3px; pointer-events: none; }
+.peca-video:hover .play { transform: scale(1.08); background: var(--laranja); }
 .lightbox figcaption { color: #fff; margin-top: 14px; font-size: 15px; }
 .lightbox button { position: absolute; background: none; border: 0; color: #fff; cursor: pointer; font-size: 46px; line-height: 1; padding: 12px 18px; opacity: .75; }
 .lightbox button:hover { opacity: 1; }

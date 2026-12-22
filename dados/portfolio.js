@@ -1224,6 +1224,76 @@ window.PORTFOLIO = {
       "mini": "assets/img/diversos/news-outubro-2007-mini.jpg",
       "largura": 480,
       "altura": 354
+    },
+    {
+      "titulo": "41 VOCE SABE Criativo (comparativo)",
+      "categoria": "videos",
+      "ano": null,
+      "imagem": "assets/video/41-voce-sabe-criativo-comparativo.jpg?v=9922f9da",
+      "mini": "assets/video/41-voce-sabe-criativo-comparativo-mini.jpg?v=5eda70ea",
+      "video": "assets/video/41-voce-sabe-criativo.mp4?v=0dbaa279",
+      "comparar": [
+        {
+          "video": "assets/video/41-voce-sabe-criativo.mp4?v=0dbaa279",
+          "rotulo": "Versão 1"
+        },
+        {
+          "video": "assets/video/41-voce-sabe-criativo-v2.mp4?v=56366c11",
+          "rotulo": "Versão 2"
+        }
+      ],
+      "largura": 480,
+      "altura": 423
+    },
+    {
+      "titulo": "45 SEU TREINO Criativo (comparativo)",
+      "categoria": "videos",
+      "ano": null,
+      "imagem": "assets/video/45-seu-treino-criativo-comparativo.jpg?v=375be732",
+      "mini": "assets/video/45-seu-treino-criativo-comparativo-mini.jpg?v=24ac2ca1",
+      "video": "assets/video/45-seu-treino-criativo.mp4?v=1685230a",
+      "comparar": [
+        {
+          "video": "assets/video/45-seu-treino-criativo.mp4?v=1685230a",
+          "rotulo": "Versão 1"
+        },
+        {
+          "video": "assets/video/45-seu-treino-criativo-v2.mp4?v=c119cd0e",
+          "rotulo": "Versão 2"
+        }
+      ],
+      "largura": 480,
+      "altura": 423
+    },
+    {
+      "titulo": "73 Sua corrida e domingo",
+      "categoria": "videos",
+      "ano": null,
+      "imagem": "assets/video/73-sua-corrida-e-domingo.jpg?v=a6431c19",
+      "mini": "assets/video/73-sua-corrida-e-domingo-mini.jpg?v=136e8937",
+      "video": "assets/video/73-sua-corrida-e-domingo.mp4?v=488cfbcc",
+      "largura": 270,
+      "altura": 480
+    },
+    {
+      "titulo": "74 Voce acha que precisa",
+      "categoria": "videos",
+      "ano": null,
+      "imagem": "assets/video/74-voce-acha-que-precisa.jpg?v=c28aa23f",
+      "mini": "assets/video/74-voce-acha-que-precisa-mini.jpg?v=cbde5824",
+      "video": "assets/video/74-voce-acha-que-precisa.mp4?v=60aa322c",
+      "largura": 270,
+      "altura": 480
+    },
+    {
+      "titulo": "78 Voce vai viajar para",
+      "categoria": "videos",
+      "ano": null,
+      "imagem": "assets/video/78-voce-vai-viajar-para.jpg?v=b481a916",
+      "mini": "assets/video/78-voce-vai-viajar-para-mini.jpg?v=ec67221f",
+      "video": "assets/video/78-voce-vai-viajar-para.mp4?v=6a18204c",
+      "largura": 270,
+      "altura": 480
     }
   ],
   "estante": [

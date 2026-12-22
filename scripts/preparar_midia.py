@@ -8,6 +8,7 @@ Uso (na pasta do portfólio):
 
 Os arquivos originais nunca são alterados.
 """
+import glob
 import hashlib
 import json
 import os
@@ -29,6 +30,13 @@ PASTAS = {
     "pdfs-flip": "materiais",
 }
 IMAGENS = (".jpg", ".jpeg", ".png")
+# vídeos: pasta de origem e formatos aceitos
+PASTA_VIDEOS = "videos"
+VIDEOS = (".mp4", ".mov", ".m4v")
+# só sem o swiftc: o avconvert não controla a taxa de bits; acima disto tenta o tamanho menor
+LIMITE_VIDEO_MB = 40
+# predefinições do avconvert (Apple), da maior para a menor
+PRESETS_VIDEO = ("Preset1280x720", "Preset960x540", "Preset640x480")
 TAM_GRANDE = 1600
 TAM_MINI = 480
 
@@ -226,8 +234,169 @@ def preparar_galeria(raiz=RAIZ):
     return galeria
 
 
+# versão do site: lado menor com até 720 px e cerca de 2,2 Mbit/s (um vídeo de 1 min fica com ~17 MB)
+VIDEO_LADO = 720
+VIDEO_BITS = 2200000
+CONVERSOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "comprimir_video.swift")
+
+
+def _conversor_compilado():
+    """Compila scripts/comprimir_video.swift uma vez (fica em ~/Library/Caches). None se não houver swiftc."""
+    destino = os.path.expanduser("~/Library/Caches/portfolio-felipe/comprimir_video")
+    if os.path.exists(destino) and os.path.getmtime(destino) >= os.path.getmtime(CONVERSOR):
+        return destino
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    try:
+        subprocess.run(["swiftc", "-O", CONVERSOR, "-o", destino], capture_output=True, check=True)
+        return destino
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def comprimir_video(origem, destino):
+    """Grava a versão do site (MP4 H.264, 720p). Devolve o tamanho em MB, ou None se passou de 95 MB."""
+    if os.path.exists(destino) and os.path.getmtime(destino) >= max(os.path.getmtime(origem),
+                                                                    os.path.getmtime(CONVERSOR)):
+        return os.path.getsize(destino) / 1048576
+    print("Convertendo %s..." % os.path.basename(origem))
+    conversor = _conversor_compilado()
+    if conversor:
+        subprocess.run([conversor, origem, destino, str(VIDEO_LADO), str(VIDEO_BITS)],
+                       capture_output=True, check=True)
+    else:  # sem as ferramentas de desenvolvedor: usa o avconvert da Apple (arquivos maiores)
+        for preset in PRESETS_VIDEO:
+            subprocess.run(["avconvert", "-s", origem, "-p", preset, "-o", destino, "--replace"],
+                           capture_output=True, check=True)
+            if os.path.getsize(destino) / 1048576 <= LIMITE_VIDEO_MB:
+                break
+    mb = os.path.getsize(destino) / 1048576
+    if mb > 95:
+        os.remove(destino)
+        return None
+    return mb
+
+
+def _quadro_do_video(video, destino):
+    """Imagem de um quadro do vídeo (Quick Look), em JPEG."""
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["qlmanage", "-t", "-s", str(TAM_GRANDE), "-o", tmp, video],
+                       capture_output=True, check=True)
+        png = os.path.join(tmp, os.path.basename(video) + ".png")
+        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82",
+                        png, "--out", destino], capture_output=True, check=True)
+    # o Quick Look deixa uma cópia de trabalho ("video.mp4.sb-...") ao lado do vídeo
+    for sobra in glob.glob(glob.escape(video) + ".sb-*"):
+        os.remove(sobra)
+
+
+def preparar_videos(raiz=RAIZ):
+    """Vídeos da pasta `videos/` entram na galeria na categoria Vídeos.
+    Uma imagem com o mesmo nome do vídeo (nome.jpg ou nome.png) vira a capa; sem ela, usa um quadro do vídeo."""
+    itens, usados = [], set()
+    # aceita "videos" ou "Vídeos" (com ou sem acento, maiúscula ou minúscula)
+    pastas = [n for n in sorted(os.listdir(raiz))
+              if slugify(n) == PASTA_VIDEOS and os.path.isdir(os.path.join(raiz, n))]
+    if not pastas:
+        return itens
+    origem_dir = os.path.join(raiz, pastas[0])
+    nomes = sorted(os.listdir(origem_dir))
+    for nome in nomes:
+        base, ext = os.path.splitext(nome)
+        if ext.lower() not in VIDEOS:
+            continue
+        origem = os.path.join(origem_dir, nome)
+        rel = "assets/video/%s" % slug_unico(nome, usados)
+        os.makedirs(os.path.join(raiz, "assets/video"), exist_ok=True)
+        mp4 = os.path.join(raiz, rel + ".mp4")
+        if comprimir_video(origem, mp4) is None:
+            print("AVISO: %s ficou grande demais para o site mesmo reduzido. Corte o vídeo e rode de novo." % nome)
+            continue
+        capa = [os.path.join(origem_dir, n) for n in nomes
+                if os.path.splitext(n)[0] == base and os.path.splitext(n)[1].lower() in IMAGENS]
+        grande = os.path.join(raiz, rel + ".jpg")
+        if capa:
+            _redimensionar(capa[0], grande, TAM_GRANDE)
+        elif not (os.path.exists(grande) and os.path.getmtime(grande) >= os.path.getmtime(mp4)):
+            _quadro_do_video(mp4, grande)
+        mini = os.path.join(raiz, rel + "-mini.jpg")
+        _redimensionar(grande, mini, TAM_MINI)
+        largura, altura = dimensoes(mini)
+        itens.append({"titulo": titulo_de(nome), "categoria": "videos", "ano": None,
+                      "imagem": _versionado(raiz, rel + ".jpg"), "mini": _versionado(raiz, rel + "-mini.jpg"),
+                      "video": _versionado(raiz, rel + ".mp4"),
+                      "largura": largura, "altura": altura,
+                      "_chave": chave_de_versoes(nome), "_versao": numero_da_versao(nome), "_rel": rel})
+    return _juntar_versoes(raiz, itens)
+
+
+def chave_de_versoes(nome):
+    """"41 Criativo v2.mp4" e "41 Criativo.mp4" têm a mesma chave: são versões do mesmo vídeo."""
+    base = os.path.splitext(os.path.basename(nome))[0]
+    return slugify(re.sub(r"[\s_-]*v\d+$", "", base, flags=re.I))
+
+
+def numero_da_versao(nome):
+    m = re.search(r"v(\d+)$", os.path.splitext(os.path.basename(nome))[0], flags=re.I)
+    return int(m.group(1)) if m else 1
+
+
+def _lado_a_lado(imagens, destino, espaco=12):
+    """Junta as imagens lado a lado (mesma altura), num JPEG."""
+    import Quartz  # só no macOS
+    fontes = [Quartz.CGImageSourceCreateImageAtIndex(
+        Quartz.CGImageSourceCreateWithURL(Quartz.CFURLCreateFromFileSystemRepresentation(
+            None, i.encode(), len(i.encode()), False), None), 0, None) for i in imagens]
+    altura = min(Quartz.CGImageGetHeight(f) for f in fontes)
+    larguras = [int(Quartz.CGImageGetWidth(f) * altura / Quartz.CGImageGetHeight(f)) for f in fontes]
+    total = sum(larguras) + espaco * (len(fontes) - 1)
+    ctx = Quartz.CGBitmapContextCreate(None, total, altura, 8, 0, Quartz.CGColorSpaceCreateDeviceRGB(),
+                                       Quartz.kCGImageAlphaNoneSkipLast)
+    Quartz.CGContextSetRGBFillColor(ctx, 1, 1, 1, 1)
+    Quartz.CGContextFillRect(ctx, Quartz.CGRectMake(0, 0, total, altura))
+    x = 0
+    for f, w in zip(fontes, larguras):
+        Quartz.CGContextDrawImage(ctx, Quartz.CGRectMake(x, 0, w, altura), f)
+        x += w + espaco
+    url = Quartz.CFURLCreateFromFileSystemRepresentation(None, destino.encode(), len(destino.encode()), False)
+    d = Quartz.CGImageDestinationCreateWithURL(url, "public.jpeg", 1, None)
+    Quartz.CGImageDestinationAddImage(d, Quartz.CGBitmapContextCreateImage(ctx),
+                                      {Quartz.kCGImageDestinationLossyCompressionQuality: 0.85})
+    Quartz.CGImageDestinationFinalize(d)
+
+
+def _juntar_versoes(raiz, itens):
+    """Vídeos com 2 ou mais versões viram um item só, de comparação (tocam lado a lado no site)."""
+    grupos, ordem = {}, []
+    for item in itens:
+        if item["_chave"] not in grupos:
+            grupos[item["_chave"]] = []
+            ordem.append(item["_chave"])
+        grupos[item["_chave"]].append(item)
+    saida = []
+    for chave in ordem:
+        grupo = sorted(grupos[chave], key=lambda i: i["_versao"])
+        if len(grupo) == 1:
+            item = grupo[0]
+        else:
+            rel = "assets/video/%s-comparativo" % chave
+            fontes = [os.path.join(raiz, g["_rel"] + ".jpg") for g in grupo]
+            grande, mini = os.path.join(raiz, rel + ".jpg"), os.path.join(raiz, rel + "-mini.jpg")
+            if not (os.path.exists(grande) and os.path.getmtime(grande) >= max(map(os.path.getmtime, fontes))):
+                _lado_a_lado(fontes, grande)
+            _redimensionar(grande, mini, TAM_MINI)
+            largura, altura = dimensoes(mini)
+            item = {"titulo": re.sub(r"\s*v\d+$", "", grupo[0]["titulo"], flags=re.I) + " (comparativo)",
+                    "categoria": "videos", "ano": None,
+                    "imagem": _versionado(raiz, rel + ".jpg"), "mini": _versionado(raiz, rel + "-mini.jpg"),
+                    "video": grupo[0]["video"],
+                    "comparar": [{"video": g["video"], "rotulo": "Versão %d" % g["_versao"]} for g in grupo],
+                    "largura": largura, "altura": altura}
+        saida.append({k: v for k, v in item.items() if not k.startswith("_")})
+    return saida
+
+
 def preparar(raiz=RAIZ):
-    return {"galeria": preparar_galeria(raiz), "estante": preparar_estante(raiz)}
+    return {"galeria": preparar_galeria(raiz) + preparar_videos(raiz), "estante": preparar_estante(raiz)}
 
 
 def ler_dados(caminho):
@@ -243,6 +412,13 @@ if __name__ == "__main__":
         dados["estante"] = preparar_estante()
         salvar_dados(dados, caminho, sobrescrever=True)
         print("Estante atualizada: %d PDFs. Galeria mantida." % len(dados["estante"]))
+        sys.exit(0)
+    if "--so-videos" in sys.argv and os.path.exists(caminho):
+        dados = ler_dados(caminho)
+        videos = preparar_videos()
+        dados["galeria"] = [i for i in dados["galeria"] if i.get("categoria") != "videos"] + videos
+        salvar_dados(dados, caminho, sobrescrever=True)
+        print("Vídeos atualizados: %d. Resto da galeria e estante mantidos." % len(videos))
         sys.exit(0)
     dados = preparar()
     escreveu = salvar_dados(dados, caminho, sobrescrever="--sobrescrever" in sys.argv)
